@@ -1,0 +1,339 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:org-hospital-root",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/organization",
+            "value": "HOSP-001"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "prov",
+                "display": "Healthcare Provider"
+              }
+            ],
+            "text": "Healthcare Provider"
+          }
+        ],
+        "name": "Sample General Hospital",
+        "alias": ["SGH"],
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+234-800-123-4567",
+            "use": "work"
+          },
+          {
+            "system": "email",
+            "value": "info@samplehospital.ng",
+            "use": "work"
+          }
+        ],
+        "address": [
+          {
+            "use": "work",
+            "type": "physical",
+            "line": ["123 Hospital Road"],
+            "city": "Victoria Island",
+            "state": "Lagos",
+            "postalCode": "101001",
+            "country": "Nigeria"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:org-dept-opd",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/department",
+            "value": "DEPT-OPD"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ],
+            "text": "Outpatient Department"
+          }
+        ],
+        "name": "Outpatient Department (OPD)",
+        "alias": ["OPD"],
+        "partOf": {
+          "reference": "urn:uuid:org-hospital-root",
+          "display": "Sample General Hospital"
+        },
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+234-800-123-4567",
+            "use": "work"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:org-dept-emergency",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/department",
+            "value": "DEPT-EMER"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ],
+            "text": "Emergency Department"
+          }
+        ],
+        "name": "Emergency Department",
+        "alias": ["A&E", "ER"],
+        "partOf": {
+          "reference": "urn:uuid:org-hospital-root",
+          "display": "Sample General Hospital"
+        },
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+234-800-123-4568",
+            "use": "work"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:org-dept-inpatient",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/department",
+            "value": "DEPT-IPD"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ],
+            "text": "Inpatient Department"
+          }
+        ],
+        "name": "Inpatient Services",
+        "alias": ["IPD", "Wards"],
+        "partOf": {
+          "reference": "urn:uuid:org-hospital-root",
+          "display": "Sample General Hospital"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:org-dept-laboratory",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/department",
+            "value": "DEPT-LAB"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ],
+            "text": "Laboratory Department"
+          }
+        ],
+        "name": "Laboratory",
+        "alias": ["Lab"],
+        "partOf": {
+          "reference": "urn:uuid:org-hospital-root",
+          "display": "Sample General Hospital"
+        },
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+234-800-123-4569",
+            "use": "work"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:org-dept-pharmacy",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/department",
+            "value": "DEPT-PHARM"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ],
+            "text": "Pharmacy Department"
+          }
+        ],
+        "name": "Pharmacy",
+        "partOf": {
+          "reference": "urn:uuid:org-hospital-root",
+          "display": "Sample General Hospital"
+        },
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+234-800-123-4570",
+            "use": "work"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:org-dept-radiology",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/department",
+            "value": "DEPT-RAD"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ],
+            "text": "Radiology Department"
+          }
+        ],
+        "name": "Radiology",
+        "alias": ["Imaging", "X-Ray"],
+        "partOf": {
+          "reference": "urn:uuid:org-hospital-root",
+          "display": "Sample General Hospital"
+        },
+        "telecom": [
+          {
+            "system": "phone",
+            "value": "+234-800-123-4571",
+            "use": "work"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:org-dept-admin",
+      "resource": {
+        "resourceType": "Organization",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/department",
+            "value": "DEPT-ADMIN"
+          }
+        ],
+        "active": true,
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/organization-type",
+                "code": "dept",
+                "display": "Hospital Department"
+              }
+            ],
+            "text": "Administration"
+          }
+        ],
+        "name": "Administration",
+        "alias": ["Admin"],
+        "partOf": {
+          "reference": "urn:uuid:org-hospital-root",
+          "display": "Sample General Hospital"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Organization"
+      }
+    }
+  ]
+}

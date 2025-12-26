@@ -4,7 +4,7 @@ import { CodeableConceptInput, Form, SubmitButton } from '@medplum/react';
 import { Group, Stack } from '@mantine/core';
 import { useCallback, useState } from 'react';
 import type { JSX } from 'react';
-import { addProfileToResource, createReference, HTTP_HL7_ORG, HTTP_TERMINOLOGY_HL7_ORG } from '@medplum/core';
+import { createReference, HTTP_HL7_ORG, HTTP_TERMINOLOGY_HL7_ORG } from '@medplum/core';
 import type { CodeableConcept, Condition, Encounter, Patient } from '@medplum/fhirtypes';
 import { showErrorNotification } from '../../utils/notifications';
 
@@ -25,30 +25,27 @@ export default function ConditionModal(props: ConditionDialogProps): JSX.Element
       return;
     }
 
-    const updatedCondition: Condition = addProfileToResource(
-      {
-        resourceType: 'Condition',
-        category: [
-          {
-            coding: [
-              {
-                system: HTTP_TERMINOLOGY_HL7_ORG + '/CodeSystem/condition-category',
-                code: 'problem-list-item',
-                display: 'Problem List Item',
-              },
-            ],
-            text: 'Problem List Item',
-          },
-        ],
-        subject: createReference(patient),
-        encounter: encounter && createReference(encounter),
-        code: {
-          coding: diagnosis.coding ? [...diagnosis.coding] : [],
+    const updatedCondition: Condition = {
+      resourceType: 'Condition',
+      category: [
+        {
+          coding: [
+            {
+              system: HTTP_TERMINOLOGY_HL7_ORG + '/CodeSystem/condition-category',
+              code: 'problem-list-item',
+              display: 'Problem List Item',
+            },
+          ],
+          text: 'Problem List Item',
         },
-        clinicalStatus,
+      ],
+      subject: createReference(patient),
+      encounter: encounter && createReference(encounter),
+      code: {
+        coding: diagnosis.coding ? [...diagnosis.coding] : [],
       },
-      HTTP_HL7_ORG + '/fhir/us/core/StructureDefinition/us-core-condition-problems-health-concerns'
-    );
+      clinicalStatus,
+    };
 
     onSubmit(updatedCondition);
   }, [patient, encounter, diagnosis, clinicalStatus, onSubmit]);

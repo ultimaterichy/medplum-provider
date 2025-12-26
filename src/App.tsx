@@ -12,13 +12,17 @@ import {
   useMedplumProfile,
 } from '@medplum/react';
 import {
+  IconBuildingHospital,
   IconCalendarMonth,
   IconClipboardCheck,
   IconMail,
   IconPencil,
   IconPuzzle,
+  IconStethoscope,
   IconTransformPoint,
+  IconUrgent,
   IconUser,
+  IconUserPlus,
 } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import { Suspense } from 'react';
@@ -36,7 +40,7 @@ import { CommunicationTab } from './pages/patient/CommunicationTab';
 import { DoseSpotTab } from './pages/patient/DoseSpotTab';
 import { EditTab } from './pages/patient/EditTab';
 import { ExportTab } from './pages/patient/ExportTab';
-import { IntakeFormPage } from './pages/patient/IntakeFormPage';
+
 import { LabsPage } from './pages/patient/LabsPage';
 import { PatientPage } from './pages/patient/PatientPage';
 import { PatientSearchPage } from './pages/patient/PatientSearchPage';
@@ -51,6 +55,10 @@ import { SchedulePage } from './pages/schedule/SchedulePage';
 import { SearchPage } from './pages/SearchPage';
 import { SignInPage } from './pages/SignInPage';
 import { SpacesPage } from './pages/spaces/SpacesPage';
+import { DoctorDashboard } from './components/clinical/DoctorDashboard';
+import { EmergencyPage } from './pages/emergency/EmergencyPage';
+import { InpatientPage } from './pages/inpatient/InpatientPage';
+import { ReceptionPage } from './pages/reception/ReceptionPage';
 import { TasksPage } from './pages/tasks/TasksPage';
 
 export function App(): JSX.Element | null {
@@ -108,12 +116,16 @@ export function App(): JSX.Element | null {
                     label: 'Tasks',
                     href: `/Task?owner=${getReferenceString(profile)}&status:not=completed&_fields=sender,recipient,subject,status,_lastUpdated`,
                   },
+                  { icon: <IconStethoscope />, label: 'Dashboard', href: '/dashboard' },
+                  { icon: <IconBuildingHospital />, label: 'Inpatient', href: '/inpatient' },
+                  { icon: <IconUserPlus />, label: 'Reception', href: '/reception' },
+                  { icon: <IconUrgent />, label: 'Emergency', href: '/emergency' },
                 ],
               },
               {
                 title: 'Quick Links',
                 links: [
-                  { icon: <IconPencil />, label: 'New Patient', href: '/onboarding' },
+                  { icon: <IconPencil />, label: 'New Patient', href: '/Patient/new' },
                   { icon: <IconTransformPoint />, label: 'Integrations', href: '/integrations' },
                   ...(hasDoseSpot
                     ? [{ icon: <DoseSpotIcon />, label: 'DoseSpot', href: '/integrations/dosespot' }]
@@ -187,11 +199,15 @@ export function App(): JSX.Element | null {
               </Route>
               <Route path="Task" element={<TasksPage />} />
               <Route path="Task/:taskId" element={<TasksPage />} />
-              <Route path="/onboarding" element={<IntakeFormPage />} />
+              <Route path="/onboarding" element={<Navigate to="/Patient/new" replace />} />
               <Route path="/schedule" element={<SchedulePage />} />
               <Route path="/signin" element={<SignInPage />} />
               <Route path="/dosespot" element={<DoseSpotTab />} />
               <Route path="/integrations" element={<IntegrationsPage />} />
+              <Route path="/dashboard" element={<DoctorDashboard />} />
+              <Route path="/inpatient" element={<InpatientPage />} />
+              <Route path="/reception" element={<ReceptionPage />} />
+              <Route path="/emergency" element={<EmergencyPage />} />
               <Route path="/:resourceType" element={<SearchPage />} />
               <Route path="/:resourceType/new" element={<ResourceCreatePage />} />
               <Route path="/:resourceType/:id" element={<ResourcePage />}>

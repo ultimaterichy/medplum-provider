@@ -5,9 +5,10 @@ import { showNotification } from '@mantine/notifications';
 import { createReference, normalizeErrorString, normalizeOperationOutcome } from '@medplum/core';
 import type { OperationOutcome, Patient, Resource, ResourceType } from '@medplum/fhirtypes';
 import { Document, Loading, useMedplum } from '@medplum/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { PatientRegistrationForm } from '../../components/patient/PatientRegistrationForm';
 import { ResourceFormWithRequiredProfile } from '../../components/ResourceFormWithRequiredProfile';
 import { usePatient } from '../../hooks/usePatient';
 import { prependPatientPath } from '../patient/PatientPage.utils';
@@ -77,6 +78,14 @@ export function ResourceCreatePage(): JSX.Element {
     setLoadingPatient(false);
   }, [patient, resourceType]);
 
+  // Handle successful patient registration
+  const handlePatientSuccess = useCallback(
+    (newPatient: Patient) => {
+      navigate(`/Patient/${newPatient.id}/timeline`);
+    },
+    [navigate]
+  );
+
   const handleSubmit = (newResource: Resource): void => {
     if (outcome) {
       setOutcome(undefined);
@@ -99,6 +108,15 @@ export function ResourceCreatePage(): JSX.Element {
 
   if (loadingPatient) {
     return <Loading />;
+  }
+
+  // Use custom form for Patient creation
+  if (resourceType === 'Patient' && !patientId) {
+    return (
+      <Document>
+        <PatientRegistrationForm onSuccess={handlePatientSuccess} />
+      </Document>
+    );
   }
 
   return (

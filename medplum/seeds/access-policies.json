@@ -1,0 +1,620 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:policy-receptionist",
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "name": "Receptionist Policy",
+        "description": "Access policy for reception staff - patient registration, appointments, basic encounter creation",
+        "resource": [
+          {
+            "resourceType": "Patient",
+            "criteria": "Patient?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Appointment",
+            "criteria": "Appointment?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Schedule",
+            "criteria": "Schedule?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Slot",
+            "criteria": "Slot?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Encounter",
+            "criteria": "Encounter?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Coverage",
+            "criteria": "Coverage?",
+            "readonly": false
+          },
+          {
+            "resourceType": "RelatedPerson",
+            "criteria": "RelatedPerson?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Organization",
+            "criteria": "Organization?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Location",
+            "criteria": "Location?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Practitioner",
+            "criteria": "Practitioner?",
+            "readonly": true
+          },
+          {
+            "resourceType": "PractitionerRole",
+            "criteria": "PractitionerRole?",
+            "readonly": true
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AccessPolicy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:policy-doctor",
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "name": "Doctor Policy",
+        "description": "Access policy for doctors - clinical documentation, orders, prescriptions",
+        "resource": [
+          {
+            "resourceType": "Patient",
+            "criteria": "Patient?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Encounter",
+            "criteria": "Encounter?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Observation",
+            "criteria": "Observation?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Condition",
+            "criteria": "Condition?",
+            "readonly": false
+          },
+          {
+            "resourceType": "MedicationRequest",
+            "criteria": "MedicationRequest?",
+            "readonly": false
+          },
+          {
+            "resourceType": "ServiceRequest",
+            "criteria": "ServiceRequest?",
+            "readonly": false
+          },
+          {
+            "resourceType": "DiagnosticReport",
+            "criteria": "DiagnosticReport?",
+            "readonly": true
+          },
+          {
+            "resourceType": "ImagingStudy",
+            "criteria": "ImagingStudy?",
+            "readonly": true
+          },
+          {
+            "resourceType": "AllergyIntolerance",
+            "criteria": "AllergyIntolerance?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Procedure",
+            "criteria": "Procedure?",
+            "readonly": false
+          },
+          {
+            "resourceType": "CarePlan",
+            "criteria": "CarePlan?",
+            "readonly": false
+          },
+          {
+            "resourceType": "ClinicalImpression",
+            "criteria": "ClinicalImpression?",
+            "readonly": false
+          },
+          {
+            "resourceType": "DocumentReference",
+            "criteria": "DocumentReference?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Task",
+            "criteria": "Task?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Communication",
+            "criteria": "Communication?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Appointment",
+            "criteria": "Appointment?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Medication",
+            "criteria": "Medication?",
+            "readonly": true
+          },
+          {
+            "resourceType": "ActivityDefinition",
+            "criteria": "ActivityDefinition?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Organization",
+            "criteria": "Organization?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Location",
+            "criteria": "Location?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Practitioner",
+            "criteria": "Practitioner?",
+            "readonly": true
+          },
+          {
+            "resourceType": "PractitionerRole",
+            "criteria": "PractitionerRole?",
+            "readonly": true
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AccessPolicy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:policy-nurse",
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "name": "Nurse Policy",
+        "description": "Access policy for nurses - vitals, medication administration, nursing notes",
+        "resource": [
+          {
+            "resourceType": "Patient",
+            "criteria": "Patient?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Encounter",
+            "criteria": "Encounter?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Observation",
+            "criteria": "Observation?",
+            "readonly": false
+          },
+          {
+            "resourceType": "MedicationAdministration",
+            "criteria": "MedicationAdministration?",
+            "readonly": false
+          },
+          {
+            "resourceType": "MedicationRequest",
+            "criteria": "MedicationRequest?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Procedure",
+            "criteria": "Procedure?",
+            "readonly": false
+          },
+          {
+            "resourceType": "DocumentReference",
+            "criteria": "DocumentReference?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Task",
+            "criteria": "Task?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Communication",
+            "criteria": "Communication?",
+            "readonly": false
+          },
+          {
+            "resourceType": "AllergyIntolerance",
+            "criteria": "AllergyIntolerance?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Condition",
+            "criteria": "Condition?",
+            "readonly": true
+          },
+          {
+            "resourceType": "CarePlan",
+            "criteria": "CarePlan?",
+            "readonly": true
+          },
+          {
+            "resourceType": "ServiceRequest",
+            "criteria": "ServiceRequest?",
+            "readonly": true
+          },
+          {
+            "resourceType": "DiagnosticReport",
+            "criteria": "DiagnosticReport?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Medication",
+            "criteria": "Medication?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Organization",
+            "criteria": "Organization?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Location",
+            "criteria": "Location?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Practitioner",
+            "criteria": "Practitioner?",
+            "readonly": true
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AccessPolicy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:policy-lab-technician",
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "name": "Lab Technician Policy",
+        "description": "Access policy for lab technicians - sample collection, result entry",
+        "resource": [
+          {
+            "resourceType": "Patient",
+            "criteria": "Patient?",
+            "readonly": true,
+            "hiddenFields": ["address", "telecom", "contact"]
+          },
+          {
+            "resourceType": "ServiceRequest",
+            "criteria": "ServiceRequest?category=laboratory",
+            "readonly": false
+          },
+          {
+            "resourceType": "Specimen",
+            "criteria": "Specimen?",
+            "readonly": false
+          },
+          {
+            "resourceType": "DiagnosticReport",
+            "criteria": "DiagnosticReport?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Observation",
+            "criteria": "Observation?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Task",
+            "criteria": "Task?",
+            "readonly": false
+          },
+          {
+            "resourceType": "ActivityDefinition",
+            "criteria": "ActivityDefinition?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Organization",
+            "criteria": "Organization?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Location",
+            "criteria": "Location?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Practitioner",
+            "criteria": "Practitioner?",
+            "readonly": true
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AccessPolicy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:policy-pharmacist",
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "name": "Pharmacist Policy",
+        "description": "Access policy for pharmacists - medication dispensing, inventory management",
+        "resource": [
+          {
+            "resourceType": "Patient",
+            "criteria": "Patient?",
+            "readonly": true,
+            "hiddenFields": ["address", "contact"]
+          },
+          {
+            "resourceType": "MedicationRequest",
+            "criteria": "MedicationRequest?",
+            "readonly": false
+          },
+          {
+            "resourceType": "MedicationDispense",
+            "criteria": "MedicationDispense?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Medication",
+            "criteria": "Medication?",
+            "readonly": false
+          },
+          {
+            "resourceType": "SupplyDelivery",
+            "criteria": "SupplyDelivery?",
+            "readonly": false
+          },
+          {
+            "resourceType": "InventoryReport",
+            "criteria": "InventoryReport?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Task",
+            "criteria": "Task?",
+            "readonly": false
+          },
+          {
+            "resourceType": "AllergyIntolerance",
+            "criteria": "AllergyIntolerance?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Encounter",
+            "criteria": "Encounter?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Organization",
+            "criteria": "Organization?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Location",
+            "criteria": "Location?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Practitioner",
+            "criteria": "Practitioner?",
+            "readonly": true
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AccessPolicy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:policy-billing-officer",
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "name": "Billing Officer Policy",
+        "description": "Access policy for billing staff - invoices, payments, insurance claims",
+        "resource": [
+          {
+            "resourceType": "Patient",
+            "criteria": "Patient?",
+            "readonly": true,
+            "hiddenFields": ["extension"]
+          },
+          {
+            "resourceType": "Encounter",
+            "criteria": "Encounter?",
+            "readonly": true
+          },
+          {
+            "resourceType": "ChargeItem",
+            "criteria": "ChargeItem?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Invoice",
+            "criteria": "Invoice?",
+            "readonly": false
+          },
+          {
+            "resourceType": "PaymentReconciliation",
+            "criteria": "PaymentReconciliation?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Coverage",
+            "criteria": "Coverage?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Claim",
+            "criteria": "Claim?",
+            "readonly": false
+          },
+          {
+            "resourceType": "ClaimResponse",
+            "criteria": "ClaimResponse?",
+            "readonly": false
+          },
+          {
+            "resourceType": "ServiceRequest",
+            "criteria": "ServiceRequest?",
+            "readonly": true
+          },
+          {
+            "resourceType": "MedicationRequest",
+            "criteria": "MedicationRequest?",
+            "readonly": true
+          },
+          {
+            "resourceType": "MedicationDispense",
+            "criteria": "MedicationDispense?",
+            "readonly": true
+          },
+          {
+            "resourceType": "ActivityDefinition",
+            "criteria": "ActivityDefinition?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Organization",
+            "criteria": "Organization?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Location",
+            "criteria": "Location?",
+            "readonly": true
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AccessPolicy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:policy-radiologist",
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "name": "Radiologist Policy",
+        "description": "Access policy for radiologists - imaging interpretation and reporting",
+        "resource": [
+          {
+            "resourceType": "Patient",
+            "criteria": "Patient?",
+            "readonly": true,
+            "hiddenFields": ["address", "telecom", "contact"]
+          },
+          {
+            "resourceType": "ServiceRequest",
+            "criteria": "ServiceRequest?category=imaging",
+            "readonly": false
+          },
+          {
+            "resourceType": "ImagingStudy",
+            "criteria": "ImagingStudy?",
+            "readonly": false
+          },
+          {
+            "resourceType": "DiagnosticReport",
+            "criteria": "DiagnosticReport?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Observation",
+            "criteria": "Observation?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Media",
+            "criteria": "Media?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Task",
+            "criteria": "Task?",
+            "readonly": false
+          },
+          {
+            "resourceType": "Encounter",
+            "criteria": "Encounter?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Condition",
+            "criteria": "Condition?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Organization",
+            "criteria": "Organization?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Location",
+            "criteria": "Location?",
+            "readonly": true
+          },
+          {
+            "resourceType": "Practitioner",
+            "criteria": "Practitioner?",
+            "readonly": true
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AccessPolicy"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:policy-administrator",
+      "resource": {
+        "resourceType": "AccessPolicy",
+        "name": "Administrator Policy",
+        "description": "Full access policy for hospital administrators",
+        "resource": [
+          {
+            "resourceType": "*"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "AccessPolicy"
+      }
+    }
+  ]
+}

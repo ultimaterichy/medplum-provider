@@ -44,16 +44,21 @@ export function IntakeFormPage(): JSX.Element {
   );
 }
 
+/**
+ * Nigeria-specific Patient Intake Questionnaire
+ * Collects demographics, contact info, insurance, and medical history
+ * adapted for Nigerian healthcare context.
+ */
 const questionnaire: Questionnaire = {
   resourceType: 'Questionnaire',
   status: 'active',
-  title: 'Patient Intake Questionnaire',
-  url: 'https://medplum.com/Questionnaire/patient-intake-questionnaire-example',
-  name: 'patient-intake',
+  title: 'Patient Registration Form',
+  url: 'https://nigeria-emr.com/Questionnaire/patient-intake',
+  name: 'patient-intake-nigeria',
   item: [
     {
       linkId: 'patient-demographics',
-      text: 'Demographics',
+      text: 'Patient Information',
       type: 'group',
       item: [
         {
@@ -69,7 +74,7 @@ const questionnaire: Questionnaire = {
         },
         {
           linkId: 'last-name',
-          text: 'Last Name',
+          text: 'Surname',
           type: 'string',
           required: true,
         },
@@ -77,105 +82,258 @@ const questionnaire: Questionnaire = {
           linkId: 'dob',
           text: 'Date of Birth',
           type: 'date',
+          required: true,
+        },
+        {
+          linkId: 'gender-identity',
+          text: 'Gender',
+          type: 'choice',
+          answerValueSet: 'http://hl7.org/fhir/ValueSet/administrative-gender',
+          required: true,
+        },
+        {
+          linkId: 'marital-status',
+          text: 'Marital Status',
+          type: 'choice',
+          answerOption: [
+            { valueCoding: { code: 'S', display: 'Single' } },
+            { valueCoding: { code: 'M', display: 'Married' } },
+            { valueCoding: { code: 'D', display: 'Divorced' } },
+            { valueCoding: { code: 'W', display: 'Widowed' } },
+          ],
+        },
+        {
+          linkId: 'occupation',
+          text: 'Occupation',
+          type: 'string',
+        },
+        {
+          linkId: 'religion',
+          text: 'Religion',
+          type: 'choice',
+          answerOption: [
+            { valueCoding: { code: 'christianity', display: 'Christianity' } },
+            { valueCoding: { code: 'islam', display: 'Islam' } },
+            { valueCoding: { code: 'traditional', display: 'Traditional' } },
+            { valueCoding: { code: 'other', display: 'Other' } },
+          ],
+        },
+        {
+          linkId: 'tribe',
+          text: 'Tribe/Ethnicity',
+          type: 'string',
+        },
+      ],
+    },
+    {
+      linkId: 'contact-information',
+      text: 'Contact Information',
+      type: 'group',
+      item: [
+        {
+          linkId: 'phone',
+          text: 'Phone Number',
+          type: 'string',
+          required: true,
+        },
+        {
+          linkId: 'alt-phone',
+          text: 'Alternative Phone',
+          type: 'string',
+        },
+        {
+          linkId: 'email',
+          text: 'Email Address',
+          type: 'string',
         },
         {
           linkId: 'street',
-          text: 'Street',
+          text: 'Street Address',
           type: 'string',
         },
         {
           linkId: 'city',
-          text: 'City',
+          text: 'City / Town',
           type: 'string',
         },
         {
           linkId: 'state',
           text: 'State',
           type: 'choice',
-          answerValueSet: 'http://hl7.org/fhir/us/core/ValueSet/us-core-usps-state',
-        },
-        {
-          linkId: 'zip',
-          text: 'Zip',
-          type: 'string',
-        },
-        {
-          linkId: 'phone',
-          text: 'Phone',
-          type: 'string',
-        },
-        {
-          linkId: 'ssn',
-          text: 'Social Security Number',
-          type: 'string',
+          answerOption: [
+            { valueCoding: { code: 'Abia', display: 'Abia' } },
+            { valueCoding: { code: 'Adamawa', display: 'Adamawa' } },
+            { valueCoding: { code: 'Akwa Ibom', display: 'Akwa Ibom' } },
+            { valueCoding: { code: 'Anambra', display: 'Anambra' } },
+            { valueCoding: { code: 'Bauchi', display: 'Bauchi' } },
+            { valueCoding: { code: 'Bayelsa', display: 'Bayelsa' } },
+            { valueCoding: { code: 'Benue', display: 'Benue' } },
+            { valueCoding: { code: 'Borno', display: 'Borno' } },
+            { valueCoding: { code: 'Cross River', display: 'Cross River' } },
+            { valueCoding: { code: 'Delta', display: 'Delta' } },
+            { valueCoding: { code: 'Ebonyi', display: 'Ebonyi' } },
+            { valueCoding: { code: 'Edo', display: 'Edo' } },
+            { valueCoding: { code: 'Ekiti', display: 'Ekiti' } },
+            { valueCoding: { code: 'Enugu', display: 'Enugu' } },
+            { valueCoding: { code: 'FCT', display: 'FCT (Abuja)' } },
+            { valueCoding: { code: 'Gombe', display: 'Gombe' } },
+            { valueCoding: { code: 'Imo', display: 'Imo' } },
+            { valueCoding: { code: 'Jigawa', display: 'Jigawa' } },
+            { valueCoding: { code: 'Kaduna', display: 'Kaduna' } },
+            { valueCoding: { code: 'Kano', display: 'Kano' } },
+            { valueCoding: { code: 'Katsina', display: 'Katsina' } },
+            { valueCoding: { code: 'Kebbi', display: 'Kebbi' } },
+            { valueCoding: { code: 'Kogi', display: 'Kogi' } },
+            { valueCoding: { code: 'Kwara', display: 'Kwara' } },
+            { valueCoding: { code: 'Lagos', display: 'Lagos' } },
+            { valueCoding: { code: 'Nasarawa', display: 'Nasarawa' } },
+            { valueCoding: { code: 'Niger', display: 'Niger' } },
+            { valueCoding: { code: 'Ogun', display: 'Ogun' } },
+            { valueCoding: { code: 'Ondo', display: 'Ondo' } },
+            { valueCoding: { code: 'Osun', display: 'Osun' } },
+            { valueCoding: { code: 'Oyo', display: 'Oyo' } },
+            { valueCoding: { code: 'Plateau', display: 'Plateau' } },
+            { valueCoding: { code: 'Rivers', display: 'Rivers' } },
+            { valueCoding: { code: 'Sokoto', display: 'Sokoto' } },
+            { valueCoding: { code: 'Taraba', display: 'Taraba' } },
+            { valueCoding: { code: 'Yobe', display: 'Yobe' } },
+            { valueCoding: { code: 'Zamfara', display: 'Zamfara' } },
+          ],
           required: true,
         },
         {
-          linkId: 'race',
-          text: 'Race',
-          type: 'choice',
-          answerValueSet: 'http://hl7.org/fhir/us/core/ValueSet/omb-race-category',
-        },
-        {
-          linkId: 'ethnicity',
-          text: 'Ethnicity',
-          type: 'choice',
-          answerValueSet: 'http://hl7.org/fhir/us/core/ValueSet/omb-ethnicity-category',
-        },
-        {
-          linkId: 'gender-identity',
-          text: 'Gender Identity',
-          type: 'choice',
-          answerValueSet: 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1021.32',
-          required: true,
-        },
-        {
-          linkId: 'sexual-orientation',
-          text: 'Sexual Orientation',
-          type: 'choice',
-          answerValueSet: 'http://hl7.org/fhir/us/core/ValueSet/us-core-sexual-orientation',
+          linkId: 'lga',
+          text: 'Local Government Area (LGA)',
+          type: 'string',
         },
       ],
     },
     {
       linkId: 'emergency-contact',
-      text: 'Emergency Contact',
+      text: 'Next of Kin / Emergency Contact',
       type: 'group',
-      repeats: true,
       item: [
         {
-          linkId: 'emergency-contact-first-name',
-          text: 'First Name',
+          linkId: 'emergency-contact-name',
+          text: 'Full Name',
           type: 'string',
+          required: true,
         },
         {
-          linkId: 'emergency-contact-middle-name',
-          text: 'Middle Name',
-          type: 'string',
-        },
-        {
-          linkId: 'emergency-contact-last-name',
-          text: 'Last Name',
-          type: 'string',
+          linkId: 'emergency-contact-relationship',
+          text: 'Relationship',
+          type: 'choice',
+          answerOption: [
+            { valueCoding: { code: 'spouse', display: 'Spouse' } },
+            { valueCoding: { code: 'parent', display: 'Parent' } },
+            { valueCoding: { code: 'child', display: 'Child' } },
+            { valueCoding: { code: 'sibling', display: 'Sibling' } },
+            { valueCoding: { code: 'other', display: 'Other Relative' } },
+            { valueCoding: { code: 'friend', display: 'Friend' } },
+          ],
+          required: true,
         },
         {
           linkId: 'emergency-contact-phone',
-          text: 'Phone',
+          text: 'Phone Number',
+          type: 'string',
+          required: true,
+        },
+        {
+          linkId: 'emergency-contact-address',
+          text: 'Address',
           type: 'string',
         },
       ],
     },
     {
+      linkId: 'insurance-information',
+      text: 'Insurance Information',
+      type: 'group',
+      item: [
+        {
+          linkId: 'insurance-type',
+          text: 'Insurance Type',
+          type: 'choice',
+          answerOption: [
+            { valueCoding: { code: 'none', display: 'No Insurance (Self Pay)' } },
+            { valueCoding: { code: 'nhia', display: 'NHIA (National Health Insurance Authority)' } },
+            { valueCoding: { code: 'hmo', display: 'HMO' } },
+            { valueCoding: { code: 'private', display: 'Private Insurance' } },
+          ],
+        },
+        {
+          linkId: 'nhia-number',
+          text: 'NHIA Number',
+          type: 'string',
+          enableWhen: [
+            {
+              question: 'insurance-type',
+              operator: '=',
+              answerCoding: { code: 'nhia' },
+            },
+          ],
+        },
+        {
+          linkId: 'hmo-provider',
+          text: 'HMO Provider Name',
+          type: 'string',
+          enableWhen: [
+            {
+              question: 'insurance-type',
+              operator: '=',
+              answerCoding: { code: 'hmo' },
+            },
+          ],
+        },
+        {
+          linkId: 'hmo-id',
+          text: 'HMO ID / Policy Number',
+          type: 'string',
+          enableWhen: [
+            {
+              question: 'insurance-type',
+              operator: '=',
+              answerCoding: { code: 'hmo' },
+            },
+          ],
+        },
+        {
+          linkId: 'private-insurance-provider',
+          text: 'Insurance Company',
+          type: 'string',
+          enableWhen: [
+            {
+              question: 'insurance-type',
+              operator: '=',
+              answerCoding: { code: 'private' },
+            },
+          ],
+        },
+        {
+          linkId: 'private-insurance-policy',
+          text: 'Policy Number',
+          type: 'string',
+          enableWhen: [
+            {
+              question: 'insurance-type',
+              operator: '=',
+              answerCoding: { code: 'private' },
+            },
+          ],
+        },
+      ],
+    },
+    {
       linkId: 'allergies',
-      text: 'Allergies',
+      text: 'Known Allergies',
       type: 'group',
       repeats: true,
       item: [
         {
           linkId: 'allergy-substance',
-          text: 'Substance',
-          type: 'choice',
-          answerValueSet: 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1186.8',
+          text: 'Allergen (Drug/Food/Other)',
+          type: 'string',
         },
         {
           linkId: 'allergy-reaction',
@@ -183,27 +341,36 @@ const questionnaire: Questionnaire = {
           type: 'string',
         },
         {
-          linkId: 'allergy-onset',
-          text: 'Onset',
-          type: 'dateTime',
+          linkId: 'allergy-severity',
+          text: 'Severity',
+          type: 'choice',
+          answerOption: [
+            { valueCoding: { code: 'mild', display: 'Mild' } },
+            { valueCoding: { code: 'moderate', display: 'Moderate' } },
+            { valueCoding: { code: 'severe', display: 'Severe' } },
+          ],
         },
       ],
     },
     {
       linkId: 'medications',
-      text: 'Current medications',
+      text: 'Current Medications',
       type: 'group',
       repeats: true,
       item: [
         {
-          linkId: 'medication-code',
+          linkId: 'medication-name',
           text: 'Medication Name',
-          type: 'choice',
-          answerValueSet: 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1010.4',
+          type: 'string',
         },
         {
-          linkId: 'medication-note',
-          text: 'Note',
+          linkId: 'medication-dose',
+          text: 'Dosage',
+          type: 'string',
+        },
+        {
+          linkId: 'medication-frequency',
+          text: 'Frequency',
           type: 'string',
         },
       ],
@@ -212,357 +379,133 @@ const questionnaire: Questionnaire = {
       linkId: 'medical-history',
       text: 'Medical History',
       type: 'group',
-      repeats: true,
       item: [
         {
-          linkId: 'medical-history-problem',
-          text: 'Problem',
+          linkId: 'chronic-conditions',
+          text: 'Do you have any of the following conditions?',
           type: 'choice',
-          answerValueSet: 'http://hl7.org/fhir/us/core/ValueSet/us-core-condition-code',
+          repeats: true,
+          answerOption: [
+            { valueCoding: { code: 'hypertension', display: 'Hypertension (High Blood Pressure)' } },
+            { valueCoding: { code: 'diabetes', display: 'Diabetes' } },
+            { valueCoding: { code: 'asthma', display: 'Asthma' } },
+            { valueCoding: { code: 'heart-disease', display: 'Heart Disease' } },
+            { valueCoding: { code: 'sickle-cell', display: 'Sickle Cell Disease' } },
+            { valueCoding: { code: 'hiv', display: 'HIV/AIDS' } },
+            { valueCoding: { code: 'hepatitis', display: 'Hepatitis' } },
+            { valueCoding: { code: 'tuberculosis', display: 'Tuberculosis (TB)' } },
+            { valueCoding: { code: 'epilepsy', display: 'Epilepsy' } },
+            { valueCoding: { code: 'kidney-disease', display: 'Kidney Disease' } },
+            { valueCoding: { code: 'cancer', display: 'Cancer' } },
+            { valueCoding: { code: 'none', display: 'None of the above' } },
+          ],
         },
         {
-          linkId: 'medical-history-clinical-status',
-          text: 'Status',
+          linkId: 'other-conditions',
+          text: 'Other Medical Conditions',
+          type: 'text',
+        },
+        {
+          linkId: 'previous-surgeries',
+          text: 'Previous Surgeries',
+          type: 'text',
+        },
+        {
+          linkId: 'blood-group',
+          text: 'Blood Group (if known)',
           type: 'choice',
-          answerValueSet: 'http://hl7.org/fhir/ValueSet/condition-clinical',
+          answerOption: [
+            { valueCoding: { code: 'A+', display: 'A+' } },
+            { valueCoding: { code: 'A-', display: 'A-' } },
+            { valueCoding: { code: 'B+', display: 'B+' } },
+            { valueCoding: { code: 'B-', display: 'B-' } },
+            { valueCoding: { code: 'AB+', display: 'AB+' } },
+            { valueCoding: { code: 'AB-', display: 'AB-' } },
+            { valueCoding: { code: 'O+', display: 'O+' } },
+            { valueCoding: { code: 'O-', display: 'O-' } },
+            { valueCoding: { code: 'unknown', display: 'Unknown' } },
+          ],
         },
         {
-          linkId: 'medical-history-onset',
-          text: 'Onset',
-          type: 'dateTime',
-        },
-      ],
-    },
-    {
-      linkId: 'family-member-history',
-      text: 'Family Member History',
-      type: 'group',
-      repeats: true,
-      item: [
-        {
-          linkId: 'family-member-history-problem',
-          text: 'Problem',
+          linkId: 'genotype',
+          text: 'Genotype (if known)',
           type: 'choice',
-          answerValueSet: 'http://hl7.org/fhir/us/core/ValueSet/us-core-condition-code',
-        },
-        {
-          linkId: 'family-member-history-relationship',
-          text: 'Relationship',
-          type: 'choice',
-          answerValueSet: 'http://terminology.hl7.org/ValueSet/v3-FamilyMember',
-        },
-        {
-          linkId: 'family-member-history-deceased',
-          text: 'Deceased',
-          type: 'boolean',
-        },
-      ],
-    },
-    {
-      linkId: 'vaccination-history',
-      text: 'Vaccination History',
-      type: 'group',
-      repeats: true,
-      item: [
-        {
-          linkId: 'immunization-vaccine',
-          text: 'Vaccine',
-          type: 'choice',
-          answerValueSet: 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1010.6',
-        },
-        {
-          linkId: 'immunization-date',
-          text: 'Administration Date',
-          type: 'dateTime',
-        },
-      ],
-    },
-    {
-      linkId: 'preferred-pharmacy',
-      text: 'Preferred Pharmacy',
-      type: 'group',
-      item: [
-        {
-          linkId: 'preferred-pharmacy-reference',
-          text: 'Pharmacy',
-          type: 'reference',
-          extension: [
-            {
-              id: 'reference-pharmacy',
-              url: 'http://hl7.org/fhir/StructureDefinition/questionnaire-referenceResource',
-              valueCodeableConcept: {
-                coding: [
-                  {
-                    system: 'http://hl7.org/fhir/fhir-types',
-                    display: 'Organizations',
-                    code: 'Organization',
-                  },
-                ],
-              },
-            },
+          answerOption: [
+            { valueCoding: { code: 'AA', display: 'AA' } },
+            { valueCoding: { code: 'AS', display: 'AS' } },
+            { valueCoding: { code: 'SS', display: 'SS' } },
+            { valueCoding: { code: 'AC', display: 'AC' } },
+            { valueCoding: { code: 'SC', display: 'SC' } },
+            { valueCoding: { code: 'unknown', display: 'Unknown' } },
           ],
         },
       ],
     },
     {
-      linkId: 'coverage-information',
-      text: 'Coverage Information',
+      linkId: 'family-history',
+      text: 'Family Medical History',
       type: 'group',
-      repeats: true,
       item: [
         {
-          linkId: 'insurance-provider',
-          text: 'Insurance Provider',
-          type: 'reference',
-          required: true,
-          extension: [
-            {
-              id: 'reference-insurance',
-              url: 'http://hl7.org/fhir/StructureDefinition/questionnaire-referenceResource',
-              valueCodeableConcept: {
-                coding: [
-                  {
-                    system: 'http://hl7.org/fhir/fhir-types',
-                    display: 'Organizations',
-                    code: 'Organization',
-                  },
-                ],
-              },
-            },
-          ],
-        },
-        {
-          linkId: 'subscriber-id',
-          text: 'Subscriber ID',
-          type: 'string',
-          required: true,
-        },
-        {
-          linkId: 'relationship-to-subscriber',
-          text: 'Relationship to Subscriber',
+          linkId: 'family-conditions',
+          text: 'Does anyone in your immediate family have:',
           type: 'choice',
-          answerValueSet: 'http://hl7.org/fhir/ValueSet/subscriber-relationship',
-          required: true,
-        },
-        {
-          linkId: 'related-person',
-          text: 'Subscriber Information',
-          type: 'group',
-          enableBehavior: 'all',
-          enableWhen: [
-            {
-              question: 'relationship-to-subscriber',
-              operator: '!=',
-              answerCoding: {
-                system: 'http://terminology.hl7.org/CodeSystem/subscriber-relationship',
-                code: 'other',
-                display: 'Other',
-              },
-            },
-            {
-              question: 'relationship-to-subscriber',
-              operator: '!=',
-              answerCoding: {
-                system: 'http://terminology.hl7.org/CodeSystem/subscriber-relationship',
-                code: 'self',
-                display: 'Self',
-              },
-            },
-            {
-              question: 'relationship-to-subscriber',
-              operator: '!=',
-              answerCoding: {
-                system: 'http://terminology.hl7.org/CodeSystem/subscriber-relationship',
-                code: 'injured',
-                display: 'Injured Party',
-              },
-            },
-          ],
-          item: [
-            {
-              linkId: 'related-person-first-name',
-              text: 'First Name',
-              type: 'string',
-            },
-            {
-              linkId: 'related-person-middle-name',
-              text: 'Middle Name',
-              type: 'string',
-            },
-            {
-              linkId: 'related-person-last-name',
-              text: 'Last Name',
-              type: 'string',
-            },
-            {
-              linkId: 'related-person-dob',
-              text: 'Date of Birth',
-              type: 'date',
-            },
-            {
-              linkId: 'related-person-gender-identity',
-              text: 'Gender Identity',
-              type: 'choice',
-              answerValueSet: 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113762.1.4.1021.32',
-            },
+          repeats: true,
+          answerOption: [
+            { valueCoding: { code: 'hypertension', display: 'Hypertension' } },
+            { valueCoding: { code: 'diabetes', display: 'Diabetes' } },
+            { valueCoding: { code: 'heart-disease', display: 'Heart Disease' } },
+            { valueCoding: { code: 'sickle-cell', display: 'Sickle Cell' } },
+            { valueCoding: { code: 'cancer', display: 'Cancer' } },
+            { valueCoding: { code: 'mental-illness', display: 'Mental Illness' } },
+            { valueCoding: { code: 'none', display: 'None of the above' } },
           ],
         },
       ],
     },
     {
-      linkId: 'social-determinants-of-health',
-      text: 'Social Determinants of Health',
+      linkId: 'lifestyle',
+      text: 'Lifestyle Information',
       type: 'group',
       item: [
-        {
-          linkId: 'housing-status',
-          text: 'Housing Status',
-          type: 'choice',
-          answerValueSet: 'http://terminology.hl7.org/ValueSet/v3-LivingArrangement',
-        },
-        {
-          linkId: 'education-level',
-          text: 'Education Level',
-          type: 'choice',
-          answerValueSet: 'http://terminology.hl7.org/ValueSet/v3-EducationLevel',
-        },
         {
           linkId: 'smoking-status',
-          text: 'Smoking Status',
+          text: 'Do you smoke?',
           type: 'choice',
-          answerValueSet: 'http://cts.nlm.nih.gov/fhir/ValueSet/2.16.840.1.113883.11.20.9.38',
+          answerOption: [
+            { valueCoding: { code: 'never', display: 'Never smoked' } },
+            { valueCoding: { code: 'former', display: 'Former smoker' } },
+            { valueCoding: { code: 'current', display: 'Current smoker' } },
+          ],
         },
         {
-          linkId: 'veteran-status',
-          text: 'Veteran Status',
-          type: 'boolean',
-        },
-        {
-          linkId: 'pregnancy-status',
-          text: 'Pregnancy Status',
+          linkId: 'alcohol-use',
+          text: 'Do you drink alcohol?',
           type: 'choice',
-          code: [
-            {
-              code: '82810-3',
-              display: 'Pregnancy status',
-              system: 'http://loinc.org',
-            },
-          ],
-          answerValueSet: 'http://example.com/pregnancy-status',
-        },
-        {
-          linkId: 'estimated-delivery-date',
-          text: 'Estimated Delivery Date',
-          type: 'date',
-          code: [
-            {
-              code: '11778-8',
-              display: 'Estimated date of delivery',
-              system: 'http://loinc.org',
-            },
-          ],
-          enableWhen: [
-            {
-              question: 'pregnancy-status',
-              operator: '=',
-              answerCoding: {
-                system: 'http://snomed.info/sct',
-                code: '77386006',
-                display: 'Pregnancy',
-              },
-            },
+          answerOption: [
+            { valueCoding: { code: 'never', display: 'Never' } },
+            { valueCoding: { code: 'occasionally', display: 'Occasionally' } },
+            { valueCoding: { code: 'regularly', display: 'Regularly' } },
           ],
         },
       ],
     },
     {
-      linkId: 'languages-spoken',
-      text: 'Languages Spoken',
-      type: 'choice',
-      answerValueSet: 'http://hl7.org/fhir/ValueSet/languages',
-      repeats: true,
-    },
-    {
-      linkId: 'preferred-language',
-      text: 'Preferred Language',
-      type: 'choice',
-      answerValueSet: 'http://hl7.org/fhir/ValueSet/languages',
-    },
-    {
-      linkId: 'consent-for-treatment',
-      text: 'Consent for Treatment',
+      linkId: 'consent',
+      text: 'Consent',
       type: 'group',
       item: [
         {
-          linkId: 'consent-for-treatment-signature',
-          text: 'I the undersigned patient (or authorized representative, or parent/guardian), consent to and authorize the performance of any treatments, examinations, medical services, surgical or diagnostic procedures, including lab and radiographic studies, as ordered by this office and it’s healthcare providers.',
+          linkId: 'consent-treatment',
+          text: 'I consent to receive medical treatment at this facility and understand that I am responsible for providing accurate health information.',
           type: 'boolean',
+          required: true,
         },
         {
-          linkId: 'consent-for-treatment-date',
-          text: 'Date',
-          type: 'date',
-        },
-      ],
-    },
-    {
-      linkId: 'agreement-to-pay-for-treatment',
-      text: 'Agreement to Pay for Treatment',
-      type: 'group',
-      item: [
-        {
-          linkId: 'agreement-to-pay-for-treatment-help',
-          text: 'I, the responsible party, hereby agree to pay all the charges submitted by this office during the course of treatment for the patient. If the patient has insurance coverage with a managed care organization, with which this office has a contractual agreement, I agree to pay all applicable co‐payments, co‐insurance and deductibles, which arise during the course of treatment for the patient. The responsible party also agrees to pay for treatment rendered to the patient, which is not considered to be a covered service by my insurer and/or a third party insurer or other payor. I understand that Sample Hospital provides charges on a sliding fee; based on family size and household annual income, and that services will not be refused due to inability to pay at the time of the visit.',
+          linkId: 'consent-data',
+          text: 'I consent to my health information being stored and used for my medical care.',
           type: 'boolean',
-        },
-        {
-          linkId: 'agreement-to-pay-for-treatment-date',
-          text: 'Date',
-          type: 'date',
-        },
-      ],
-    },
-    {
-      linkId: 'notice-of-privacy-practices',
-      text: 'Notice of Privacy Practices',
-      type: 'group',
-      item: [
-        {
-          linkId: 'notice-of-privacy-practices-help',
-          text: 'Sample Hospital Notice of Privacy Practices gives information about how Sample Hospital may use and release protected health information (PHI) about you. I understand that:\n- I have the right to receive a copy of Sample Hospital’s Notice of Privacy Practices.\n- I may request a copy at any time.\n- Sample Hospital‘s Notice of Privacy Practices may be revised.',
-          type: 'display',
-        },
-        {
-          linkId: 'notice-of-privacy-practices-signature',
-          text: 'I acknowledge the above and that I have received a copy of Sample Hospital’s Notice of Privacy Practices.',
-          type: 'boolean',
-        },
-        {
-          linkId: 'notice-of-privacy-practices-date',
-          text: 'Date',
-          type: 'date',
-        },
-      ],
-    },
-    {
-      linkId: 'acknowledgement-for-advance-directives',
-      text: 'Acknowledgement for Advance Directives',
-      type: 'group',
-      item: [
-        {
-          linkId: 'acknowledgement-for-advance-directives-help',
-          text: 'An Advance Medical Directive is a document by which a person makes provision for health care decisions in the event that, in the future, he/she becomes unable to make those decisions.',
-          type: 'display',
-        },
-        {
-          linkId: 'acknowledgement-for-advance-directives-signature',
-          text: 'I acknowledge I have received information about Advance Directives.',
-          type: 'boolean',
-        },
-        {
-          linkId: 'acknowledgement-for-advance-directives-date',
-          text: 'Date',
-          type: 'date',
+          required: true,
         },
       ],
     },

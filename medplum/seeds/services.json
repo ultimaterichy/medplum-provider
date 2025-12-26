@@ -1,0 +1,1310 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:svc-consult-general",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-CONS-GEN"
+          }
+        ],
+        "status": "active",
+        "name": "GeneralConsultation",
+        "title": "General Consultation",
+        "description": "General outpatient consultation with a general practitioner",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "11429006",
+              "display": "Consultation"
+            }
+          ],
+          "text": "General Consultation"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "consultation",
+                "display": "Consultation"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 5000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-consult-specialist",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-CONS-SPEC"
+          }
+        ],
+        "status": "active",
+        "name": "SpecialistConsultation",
+        "title": "Specialist Consultation",
+        "description": "Consultation with a specialist physician",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "11429006",
+              "display": "Consultation"
+            }
+          ],
+          "text": "Specialist Consultation"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "consultation",
+                "display": "Consultation"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 10000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-consult-followup",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-CONS-FUP"
+          }
+        ],
+        "status": "active",
+        "name": "FollowUpConsultation",
+        "title": "Follow-up Consultation",
+        "description": "Follow-up visit within 30 days of initial consultation",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "185389009",
+              "display": "Follow-up visit"
+            }
+          ],
+          "text": "Follow-up Consultation"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "consultation",
+                "display": "Consultation"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 3000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-consult-emergency",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-CONS-EMER"
+          }
+        ],
+        "status": "active",
+        "name": "EmergencyConsultation",
+        "title": "Emergency Consultation",
+        "description": "Emergency department consultation",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "50849002",
+              "display": "Emergency room admission"
+            }
+          ],
+          "text": "Emergency Consultation"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "consultation",
+                "display": "Consultation"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 15000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-cbc",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-CBC"
+          }
+        ],
+        "status": "active",
+        "name": "CompleteBloodCount",
+        "title": "Complete Blood Count (CBC)",
+        "description": "Full blood count including WBC, RBC, Hemoglobin, Hematocrit, Platelets",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "58410-2",
+              "display": "Complete blood count (hemogram) panel"
+            }
+          ],
+          "text": "Complete Blood Count"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 3500,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "EDTA Blood"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "2 hours"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-lft",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-LFT"
+          }
+        ],
+        "status": "active",
+        "name": "LiverFunctionTest",
+        "title": "Liver Function Test (LFT)",
+        "description": "Comprehensive liver function panel including ALT, AST, ALP, Bilirubin, Albumin",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "24325-3",
+              "display": "Hepatic function panel"
+            }
+          ],
+          "text": "Liver Function Test"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 6000,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "Serum"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "4 hours"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-rft",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-RFT"
+          }
+        ],
+        "status": "active",
+        "name": "RenalFunctionTest",
+        "title": "Renal Function Test (RFT)",
+        "description": "Kidney function panel including Urea, Creatinine, eGFR, Electrolytes",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "24362-6",
+              "display": "Renal function panel"
+            }
+          ],
+          "text": "Renal Function Test"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 5500,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "Serum"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "4 hours"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-urinalysis",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-UA"
+          }
+        ],
+        "status": "active",
+        "name": "Urinalysis",
+        "title": "Urinalysis",
+        "description": "Complete urine analysis including physical, chemical, and microscopic examination",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "24356-8",
+              "display": "Urinalysis complete panel"
+            }
+          ],
+          "text": "Urinalysis"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 2000,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "Urine"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "1 hour"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-malaria",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-MP"
+          }
+        ],
+        "status": "active",
+        "name": "MalariaParasite",
+        "title": "Malaria Parasite Test",
+        "description": "Blood film for malaria parasites (thin and thick film)",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "32700-7",
+              "display": "Plasmodium sp identified in Blood by Light microscopy"
+            }
+          ],
+          "text": "Malaria Parasite Test"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 1500,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "EDTA Blood"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "30 minutes"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-hiv",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-HIV"
+          }
+        ],
+        "status": "active",
+        "name": "HIVScreening",
+        "title": "HIV Screening Test",
+        "description": "HIV 1 and 2 antibody screening test",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "75622-1",
+              "display": "HIV 1 and 2 tests"
+            }
+          ],
+          "text": "HIV Screening"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 2500,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "Serum"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "30 minutes"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-hepatitis-b",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-HBV"
+          }
+        ],
+        "status": "active",
+        "name": "HepatitisB",
+        "title": "Hepatitis B Surface Antigen (HBsAg)",
+        "description": "Hepatitis B surface antigen screening test",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "5195-3",
+              "display": "Hepatitis B virus surface Ag [Presence] in Serum"
+            }
+          ],
+          "text": "Hepatitis B Test"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 2500,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "Serum"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "30 minutes"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-hepatitis-c",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-HCV"
+          }
+        ],
+        "status": "active",
+        "name": "HepatitisC",
+        "title": "Hepatitis C Antibody Test",
+        "description": "Hepatitis C virus antibody screening test",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "16128-1",
+              "display": "Hepatitis C virus Ab [Presence] in Serum"
+            }
+          ],
+          "text": "Hepatitis C Test"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 3000,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "Serum"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "30 minutes"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-fbs",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-FBS"
+          }
+        ],
+        "status": "active",
+        "name": "FastingBloodSugar",
+        "title": "Fasting Blood Sugar (FBS)",
+        "description": "Fasting blood glucose measurement",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "1558-6",
+              "display": "Fasting glucose [Mass/volume] in Serum or Plasma"
+            }
+          ],
+          "text": "Fasting Blood Sugar"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 1500,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "Fluoride Blood"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "1 hour"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-lab-lipid",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-LAB-LIPID"
+          }
+        ],
+        "status": "active",
+        "name": "LipidProfile",
+        "title": "Lipid Profile",
+        "description": "Complete lipid panel including Total Cholesterol, HDL, LDL, Triglycerides",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "24331-1",
+              "display": "Lipid panel"
+            }
+          ],
+          "text": "Lipid Profile"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "laboratory",
+                "display": "Laboratory"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 5000,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/sample-type",
+            "valueString": "Serum"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/turnaround-time",
+            "valueString": "4 hours"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-img-xray-chest",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-IMG-CXR"
+          }
+        ],
+        "status": "active",
+        "name": "ChestXRay",
+        "title": "Chest X-Ray",
+        "description": "PA and Lateral chest radiograph",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "36643-5",
+              "display": "XR Chest 2 Views"
+            }
+          ],
+          "text": "Chest X-Ray"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "imaging",
+                "display": "Imaging"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 8000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-img-xray-abdomen",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-IMG-AXR"
+          }
+        ],
+        "status": "active",
+        "name": "AbdominalXRay",
+        "title": "Abdominal X-Ray",
+        "description": "Plain abdominal radiograph",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "36554-4",
+              "display": "XR Abdomen"
+            }
+          ],
+          "text": "Abdominal X-Ray"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "imaging",
+                "display": "Imaging"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 7000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-img-ultrasound-abdomen",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-IMG-USS-ABD"
+          }
+        ],
+        "status": "active",
+        "name": "AbdominalUltrasound",
+        "title": "Abdominal Ultrasound",
+        "description": "Complete abdominal ultrasound scan",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "24558-9",
+              "display": "US Abdomen"
+            }
+          ],
+          "text": "Abdominal Ultrasound"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "imaging",
+                "display": "Imaging"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 15000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-img-ultrasound-pelvic",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-IMG-USS-PEL"
+          }
+        ],
+        "status": "active",
+        "name": "PelvicUltrasound",
+        "title": "Pelvic Ultrasound",
+        "description": "Pelvic ultrasound scan",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "24566-2",
+              "display": "US Pelvis"
+            }
+          ],
+          "text": "Pelvic Ultrasound"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "imaging",
+                "display": "Imaging"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 12000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-img-ecg",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-IMG-ECG"
+          }
+        ],
+        "status": "active",
+        "name": "ECG",
+        "title": "Electrocardiogram (ECG)",
+        "description": "12-lead electrocardiogram",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://loinc.org",
+              "code": "11524-6",
+              "display": "EKG study"
+            }
+          ],
+          "text": "ECG"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "imaging",
+                "display": "Imaging"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 5000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-proc-wound-dressing",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-PROC-WD"
+          }
+        ],
+        "status": "active",
+        "name": "WoundDressing",
+        "title": "Wound Dressing",
+        "description": "Minor wound cleaning and dressing",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "182531007",
+              "display": "Wound care"
+            }
+          ],
+          "text": "Wound Dressing"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "procedure",
+                "display": "Procedure"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 3000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-proc-suturing",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-PROC-SUT"
+          }
+        ],
+        "status": "active",
+        "name": "Suturing",
+        "title": "Suturing (Minor)",
+        "description": "Minor wound suturing procedure",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "18557009",
+              "display": "Suture of skin"
+            }
+          ],
+          "text": "Suturing"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "procedure",
+                "display": "Procedure"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 10000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-proc-injection",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-PROC-INJ"
+          }
+        ],
+        "status": "active",
+        "name": "Injection",
+        "title": "Injection (IM/IV)",
+        "description": "Intramuscular or intravenous injection administration",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "59108006",
+              "display": "Injection"
+            }
+          ],
+          "text": "Injection"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "procedure",
+                "display": "Procedure"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 1000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-proc-iv-cannula",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-PROC-IVC"
+          }
+        ],
+        "status": "active",
+        "name": "IVCannulation",
+        "title": "IV Cannulation",
+        "description": "Insertion of intravenous cannula",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "392230005",
+              "display": "Insertion of intravenous catheter"
+            }
+          ],
+          "text": "IV Cannulation"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "procedure",
+                "display": "Procedure"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 2500,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:svc-proc-catheter",
+      "resource": {
+        "resourceType": "ActivityDefinition",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/service",
+            "value": "SVC-PROC-CATH"
+          }
+        ],
+        "status": "active",
+        "name": "UrinaryCatheterization",
+        "title": "Urinary Catheterization",
+        "description": "Insertion of urinary catheter",
+        "kind": "ServiceRequest",
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "45211000",
+              "display": "Catheterization of bladder"
+            }
+          ],
+          "text": "Urinary Catheterization"
+        },
+        "topic": [
+          {
+            "coding": [
+              {
+                "system": "https://nigeria-emr.com/service-category",
+                "code": "procedure",
+                "display": "Procedure"
+              }
+            ]
+          }
+        ],
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/service-price",
+            "valueMoney": {
+              "value": 5000,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "ActivityDefinition"
+      }
+    }
+  ]
+}

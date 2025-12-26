@@ -1,0 +1,790 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:med-paracetamol-500",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-PARA-500"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "313782",
+              "display": "Acetaminophen 500 MG Oral Tablet"
+            }
+          ],
+          "text": "Paracetamol 500mg Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 20,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Panadol, Emzor Paracetamol, Tylenol"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-ibuprofen-400",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-IBU-400"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "197806",
+              "display": "Ibuprofen 400 MG Oral Tablet"
+            }
+          ],
+          "text": "Ibuprofen 400mg Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 30,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Brufen, Ibumax, Advil"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-amoxicillin-500",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-AMOX-500"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "308182",
+              "display": "Amoxicillin 500 MG Oral Capsule"
+            }
+          ],
+          "text": "Amoxicillin 500mg Capsule"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385049006",
+              "display": "Capsule"
+            }
+          ],
+          "text": "Capsule"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 100,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Amoxil, Beecham Amoxicillin"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-metformin-500",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-MET-500"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "861004",
+              "display": "Metformin hydrochloride 500 MG Oral Tablet"
+            }
+          ],
+          "text": "Metformin 500mg Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 50,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Glucophage, Diabetmin"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-amlodipine-5",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-AML-5"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "197361",
+              "display": "Amlodipine 5 MG Oral Tablet"
+            }
+          ],
+          "text": "Amlodipine 5mg Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 80,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Norvasc, Amlo"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-omeprazole-20",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-OME-20"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "198053",
+              "display": "Omeprazole 20 MG Delayed Release Oral Capsule"
+            }
+          ],
+          "text": "Omeprazole 20mg Capsule"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385049006",
+              "display": "Capsule"
+            }
+          ],
+          "text": "Capsule"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 100,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Losec, Omez"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-ciprofloxacin-500",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-CIP-500"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "197511",
+              "display": "Ciprofloxacin 500 MG Oral Tablet"
+            }
+          ],
+          "text": "Ciprofloxacin 500mg Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 150,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Cipro, Ciproxin"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-artemether-lumefantrine",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-ACT"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "847252",
+              "display": "Artemether 20 MG / Lumefantrine 120 MG Oral Tablet"
+            }
+          ],
+          "text": "Artemether-Lumefantrine (ACT) Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 200,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Coartem, Lonart"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-ors",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-ORS"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "387390002",
+              "display": "Oral rehydration salt"
+            }
+          ],
+          "text": "Oral Rehydration Salt (ORS)"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Powder for solution"
+            }
+          ],
+          "text": "Powder for Solution"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 100,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-diclofenac-50",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-DIC-50"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "855348",
+              "display": "Diclofenac Sodium 50 MG Oral Tablet"
+            }
+          ],
+          "text": "Diclofenac 50mg Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 40,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Voltaren, Cataflam"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-lisinopril-10",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-LIS-10"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "314076",
+              "display": "Lisinopril 10 MG Oral Tablet"
+            }
+          ],
+          "text": "Lisinopril 10mg Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 100,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Zestril, Prinivil"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-tramadol-50",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-TRA-50"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "835603",
+              "display": "Tramadol Hydrochloride 50 MG Oral Capsule"
+            }
+          ],
+          "text": "Tramadol 50mg Capsule"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385049006",
+              "display": "Capsule"
+            }
+          ],
+          "text": "Capsule"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 80,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Ultram, Tramal"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-vitamin-c-500",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-VITC-500"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "311943",
+              "display": "Ascorbic Acid 500 MG Oral Tablet"
+            }
+          ],
+          "text": "Vitamin C 500mg Tablet"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385055001",
+              "display": "Tablet"
+            }
+          ],
+          "text": "Tablet"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 30,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-salbutamol-inhaler",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-SAL-INH"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "746763",
+              "display": "Albuterol 0.09 MG/ACTUAT Metered Dose Inhaler"
+            }
+          ],
+          "text": "Salbutamol Inhaler"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385207009",
+              "display": "Metered dose inhaler"
+            }
+          ],
+          "text": "Metered Dose Inhaler"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 2500,
+              "currency": "NGN"
+            }
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-brand-names",
+            "valueString": "Ventolin, Asthalin"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-normal-saline",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-NS-500"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.nlm.nih.gov/research/umls/rxnorm",
+              "code": "313002",
+              "display": "Sodium Chloride 9 MG/ML Injectable Solution"
+            }
+          ],
+          "text": "Normal Saline 500ml IV"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Solution for injection"
+            }
+          ],
+          "text": "Solution for IV Infusion"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 800,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:med-dextrose-saline",
+      "resource": {
+        "resourceType": "Medication",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/medication",
+            "value": "MED-DNS-500"
+          }
+        ],
+        "code": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "11713004",
+              "display": "Dextrose saline"
+            }
+          ],
+          "text": "5% Dextrose in Normal Saline 500ml IV"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Solution for injection"
+            }
+          ],
+          "text": "Solution for IV Infusion"
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/medication-unit-price",
+            "valueMoney": {
+              "value": 900,
+              "currency": "NGN"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    }
+  ]
+}

@@ -1,0 +1,827 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:loc-main-building",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-MAIN"
+          }
+        ],
+        "status": "active",
+        "name": "Main Building",
+        "description": "Main hospital building housing most departments",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HOSP",
+                "display": "Hospital"
+              }
+            ]
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "bu",
+              "display": "Building"
+            }
+          ]
+        },
+        "address": {
+          "use": "work",
+          "line": ["123 Hospital Road"],
+          "city": "Victoria Island",
+          "state": "Lagos",
+          "country": "Nigeria"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-opd-waiting",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-OPD-WAIT"
+          }
+        ],
+        "status": "active",
+        "name": "OPD Waiting Area",
+        "description": "Outpatient department waiting area",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "PTRES",
+                "display": "Patient's Residence"
+              }
+            ],
+            "text": "Waiting Area"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "wa",
+              "display": "Ward"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-consult-room-1",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-CONS-001"
+          }
+        ],
+        "status": "active",
+        "name": "Consulting Room 1",
+        "description": "General consultation room",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "OF",
+                "display": "Outpatient Facility"
+              }
+            ],
+            "text": "Consulting Room"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "ro",
+              "display": "Room"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-consult-room-2",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-CONS-002"
+          }
+        ],
+        "status": "active",
+        "name": "Consulting Room 2",
+        "description": "General consultation room",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "OF",
+                "display": "Outpatient Facility"
+              }
+            ],
+            "text": "Consulting Room"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "ro",
+              "display": "Room"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-consult-room-3",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-CONS-003"
+          }
+        ],
+        "status": "active",
+        "name": "Consulting Room 3",
+        "description": "Specialist consultation room",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "OF",
+                "display": "Outpatient Facility"
+              }
+            ],
+            "text": "Consulting Room"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "ro",
+              "display": "Room"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-emergency",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-EMER"
+          }
+        ],
+        "status": "active",
+        "name": "Emergency Department",
+        "description": "Emergency and accident department",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "ER",
+                "display": "Emergency Room"
+              }
+            ]
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "wi",
+              "display": "Wing"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-laboratory",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-LAB"
+          }
+        ],
+        "status": "active",
+        "name": "Laboratory",
+        "description": "Main laboratory for sample collection and testing",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HLAB",
+                "display": "Hospital Laboratory"
+              }
+            ]
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "ro",
+              "display": "Room"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-pharmacy",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-PHARM"
+          }
+        ],
+        "status": "active",
+        "name": "Pharmacy",
+        "description": "Hospital pharmacy for dispensing medications",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "PHARM",
+                "display": "Pharmacy"
+              }
+            ]
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "ro",
+              "display": "Room"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-radiology",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-RAD"
+          }
+        ],
+        "status": "active",
+        "name": "Radiology Department",
+        "description": "Imaging and radiology services",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "RADDX",
+                "display": "Radiology Diagnostics"
+              }
+            ]
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "wi",
+              "display": "Wing"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-ward-male",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-WARD-M"
+          }
+        ],
+        "status": "active",
+        "name": "Male Ward",
+        "description": "Male inpatient ward",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HU",
+                "display": "Hospital Unit"
+              }
+            ],
+            "text": "Inpatient Ward"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "wa",
+              "display": "Ward"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-ward-male-bed-1",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-WARD-M-B01"
+          }
+        ],
+        "status": "active",
+        "operationalStatus": {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0116",
+          "code": "U",
+          "display": "Unoccupied"
+        },
+        "name": "Male Ward - Bed 1",
+        "description": "Bed 1 in Male Ward",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HOSP",
+                "display": "Hospital"
+              }
+            ],
+            "text": "Hospital Bed"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "bd",
+              "display": "Bed"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-ward-male"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-ward-male-bed-2",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-WARD-M-B02"
+          }
+        ],
+        "status": "active",
+        "operationalStatus": {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0116",
+          "code": "U",
+          "display": "Unoccupied"
+        },
+        "name": "Male Ward - Bed 2",
+        "description": "Bed 2 in Male Ward",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HOSP",
+                "display": "Hospital"
+              }
+            ],
+            "text": "Hospital Bed"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "bd",
+              "display": "Bed"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-ward-male"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-ward-male-bed-3",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-WARD-M-B03"
+          }
+        ],
+        "status": "active",
+        "operationalStatus": {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0116",
+          "code": "U",
+          "display": "Unoccupied"
+        },
+        "name": "Male Ward - Bed 3",
+        "description": "Bed 3 in Male Ward",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HOSP",
+                "display": "Hospital"
+              }
+            ],
+            "text": "Hospital Bed"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "bd",
+              "display": "Bed"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-ward-male"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-ward-female",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-WARD-F"
+          }
+        ],
+        "status": "active",
+        "name": "Female Ward",
+        "description": "Female inpatient ward",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HU",
+                "display": "Hospital Unit"
+              }
+            ],
+            "text": "Inpatient Ward"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "wa",
+              "display": "Ward"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-ward-female-bed-1",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-WARD-F-B01"
+          }
+        ],
+        "status": "active",
+        "operationalStatus": {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0116",
+          "code": "U",
+          "display": "Unoccupied"
+        },
+        "name": "Female Ward - Bed 1",
+        "description": "Bed 1 in Female Ward",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HOSP",
+                "display": "Hospital"
+              }
+            ],
+            "text": "Hospital Bed"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "bd",
+              "display": "Bed"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-ward-female"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-ward-female-bed-2",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-WARD-F-B02"
+          }
+        ],
+        "status": "active",
+        "operationalStatus": {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0116",
+          "code": "U",
+          "display": "Unoccupied"
+        },
+        "name": "Female Ward - Bed 2",
+        "description": "Bed 2 in Female Ward",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HOSP",
+                "display": "Hospital"
+              }
+            ],
+            "text": "Hospital Bed"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "bd",
+              "display": "Bed"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-ward-female"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-ward-female-bed-3",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-WARD-F-B03"
+          }
+        ],
+        "status": "active",
+        "operationalStatus": {
+          "system": "http://terminology.hl7.org/CodeSystem/v2-0116",
+          "code": "U",
+          "display": "Unoccupied"
+        },
+        "name": "Female Ward - Bed 3",
+        "description": "Bed 3 in Female Ward",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "HOSP",
+                "display": "Hospital"
+              }
+            ],
+            "text": "Hospital Bed"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "bd",
+              "display": "Bed"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-ward-female"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:loc-procedure-room",
+      "resource": {
+        "resourceType": "Location",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/location",
+            "value": "LOC-PROC-001"
+          }
+        ],
+        "status": "active",
+        "name": "Procedure Room",
+        "description": "Minor procedures and treatments room",
+        "mode": "instance",
+        "type": [
+          {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/v3-RoleCode",
+                "code": "PEDU",
+                "display": "Pediatric Unit"
+              }
+            ],
+            "text": "Procedure Room"
+          }
+        ],
+        "physicalType": {
+          "coding": [
+            {
+              "system": "http://terminology.hl7.org/CodeSystem/location-physical-type",
+              "code": "ro",
+              "display": "Room"
+            }
+          ]
+        },
+        "partOf": {
+          "reference": "urn:uuid:loc-main-building"
+        }
+      },
+      "request": {
+        "method": "POST",
+        "url": "Location"
+      }
+    }
+  ]
+}

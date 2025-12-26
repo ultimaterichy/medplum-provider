@@ -1,0 +1,582 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:role-doctor-general",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-DOC-GEN"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "309343006",
+                "display": "Physician"
+              }
+            ],
+            "text": "General Practitioner"
+          }
+        ],
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "419772000",
+                "display": "Family Practice"
+              }
+            ],
+            "text": "General Practice"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri"],
+            "availableStartTime": "08:00:00",
+            "availableEndTime": "17:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-doctor-cardiology",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-DOC-CARD"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "309343006",
+                "display": "Physician"
+              }
+            ],
+            "text": "Specialist - Cardiology"
+          }
+        ],
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394579002",
+                "display": "Cardiology"
+              }
+            ],
+            "text": "Cardiology"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "wed", "fri"],
+            "availableStartTime": "09:00:00",
+            "availableEndTime": "16:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-doctor-pediatrics",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-DOC-PED"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "309343006",
+                "display": "Physician"
+              }
+            ],
+            "text": "Specialist - Pediatrics"
+          }
+        ],
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394537008",
+                "display": "Pediatric specialty"
+              }
+            ],
+            "text": "Pediatrics"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri"],
+            "availableStartTime": "08:00:00",
+            "availableEndTime": "17:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-doctor-surgery",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-DOC-SURG"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "304292004",
+                "display": "Surgeon"
+              }
+            ],
+            "text": "Specialist - Surgery"
+          }
+        ],
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394609007",
+                "display": "General surgery"
+              }
+            ],
+            "text": "General Surgery"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["tue", "thu"],
+            "availableStartTime": "08:00:00",
+            "availableEndTime": "14:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-doctor-obgyn",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-DOC-OBGYN"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "309343006",
+                "display": "Physician"
+              }
+            ],
+            "text": "Specialist - OB/GYN"
+          }
+        ],
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394586005",
+                "display": "Gynecology"
+              }
+            ],
+            "text": "Obstetrics and Gynecology"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "wed", "fri"],
+            "availableStartTime": "09:00:00",
+            "availableEndTime": "16:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-nurse",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-NURSE"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "106292003",
+                "display": "Professional nurse"
+              }
+            ],
+            "text": "Registered Nurse"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+            "availableStartTime": "00:00:00",
+            "availableEndTime": "23:59:59"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-lab-technician",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-LAB-TECH"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "159141008",
+                "display": "Laboratory technician"
+              }
+            ],
+            "text": "Laboratory Technician"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri", "sat"],
+            "availableStartTime": "07:00:00",
+            "availableEndTime": "19:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-lab-scientist",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-LAB-SCI"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "61246008",
+                "display": "Laboratory medicine specialist"
+              }
+            ],
+            "text": "Medical Laboratory Scientist"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri"],
+            "availableStartTime": "08:00:00",
+            "availableEndTime": "17:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-pharmacist",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-PHARM"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "46255001",
+                "display": "Pharmacist"
+              }
+            ],
+            "text": "Pharmacist"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri", "sat"],
+            "availableStartTime": "08:00:00",
+            "availableEndTime": "20:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-radiologist",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-RAD"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "66862007",
+                "display": "Radiologist"
+              }
+            ],
+            "text": "Radiologist"
+          }
+        ],
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394914008",
+                "display": "Radiology"
+              }
+            ],
+            "text": "Diagnostic Radiology"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri"],
+            "availableStartTime": "08:00:00",
+            "availableEndTime": "17:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-radiology-tech",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-RAD-TECH"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "159016003",
+                "display": "Radiographer"
+              }
+            ],
+            "text": "Radiology Technician"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri", "sat"],
+            "availableStartTime": "07:00:00",
+            "availableEndTime": "19:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-receptionist",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-RECEPT"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "159561009",
+                "display": "Receptionist"
+              }
+            ],
+            "text": "Receptionist"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri", "sat"],
+            "availableStartTime": "07:00:00",
+            "availableEndTime": "19:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-billing-officer",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-BILLING"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "224608005",
+                "display": "Administrative healthcare staff"
+              }
+            ],
+            "text": "Billing Officer"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri", "sat"],
+            "availableStartTime": "08:00:00",
+            "availableEndTime": "18:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:role-administrator",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/role",
+            "value": "ROLE-ADMIN"
+          }
+        ],
+        "active": true,
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "224608005",
+                "display": "Administrative healthcare staff"
+              }
+            ],
+            "text": "Hospital Administrator"
+          }
+        ],
+        "availableTime": [
+          {
+            "daysOfWeek": ["mon", "tue", "wed", "thu", "fri"],
+            "availableStartTime": "08:00:00",
+            "availableEndTime": "17:00:00"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    }
+  ]
+}
