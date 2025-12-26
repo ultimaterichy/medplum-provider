@@ -1,7 +1,24 @@
 // SPDX-FileCopyrightText: Copyright Orangebot, Inc. and Medplum contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { ActionIcon, Badge, Box, Button, Card, Divider, Group, Loader, Stack, Tabs, Text, Title } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Divider,
+  Group,
+  Loader,
+  Modal,
+  Radio,
+  Stack,
+  Tabs,
+  Text,
+  Textarea,
+  Title,
+} from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { formatHumanName } from '@medplum/core';
 import type { Appointment, Encounter, Patient, Practitioner, Reference } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
@@ -19,7 +36,13 @@ import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { PriorityIndicator } from '../common/PriorityIndicator';
 import { QueueStatusBadge } from '../common/QueueStatusBadge';
-import { FHIR_EXTENSIONS, type TriageLevel } from '../../types/nigeria-emr';
+import {
+  DEFAULT_TRIAGE_LEVEL,
+  FHIR_EXTENSIONS,
+  TRIAGE_EXTENSIONS,
+  TRIAGE_LEVELS,
+  type TriageLevel,
+} from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
 
 interface QueueItem {
@@ -73,6 +96,13 @@ export function QueueDisplay(props: QueueDisplayProps): JSX.Element {
   const [appointmentItems, setAppointmentItems] = useState<AppointmentItem[]>([]);
   const [completedItems, setCompletedItems] = useState<CompletedItem[]>([]);
   const [loading, setLoading] = useState(true);
+
+  // Triage modal state
+  const [triageModalOpened, { open: openTriageModal, close: closeTriageModal }] = useDisclosure(false);
+  const [selectedAppointmentForTriage, setSelectedAppointmentForTriage] = useState<AppointmentItem | null>(null);
+  const [selectedTriageLevel, setSelectedTriageLevel] = useState<TriageLevel>(DEFAULT_TRIAGE_LEVEL);
+  const [triageNotes, setTriageNotes] = useState('');
+  const [checkingIn, setCheckingIn] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<string | null>('appointments');
 
@@ -435,73 +465,126 @@ export function QueueDisplay(props: QueueDisplayProps): JSX.Element {
     return () => clearInterval(interval);
   }, [fetchQueue]);
 
-  const handleCheckInAppointment = useCallback(
-    async (item: AppointmentItem) => {
-      try {
-        // Update appointment status to arrived
-        await medplum.updateResource<Appointment>({
-          ...item.appointment,
+  // Open triage modal before check-in
+  const handleStartCheckIn = useCallback(
+    (item: AppointmentItem) => {
+      setSelectedAppointmentForTriage(item);
+      setSelectedTriageLevel(DEFAULT_TRIAGE_LEVEL);
+      setTriageNotes('');
+      openTriageModal();
+    },
+    [openTriageModal]
+  );
+
+  // Perform actual check-in with triage
+  const handleCheckInWithTriage = useCallback(async () => {
+    if (!selectedAppointmentForTriage) return;
+
+    const item = selectedAppointmentForTriage;
+    setCheckingIn(true);
+
+    try {
+      // Update appointment status to arrived
+      await medplum.updateResource<Appointment>({
+        ...item.appointment,
+        status: 'arrived',
+      });
+
+      // Create an encounter for this appointment
+      if (item.patientId) {
+        // Get practitioner from appointment
+        const practitionerParticipant = item.appointment.participant?.find((p) =>
+          p.actor?.reference?.startsWith('Practitioner/')
+        );
+
+        const triageInfo = TRIAGE_LEVELS[selectedTriageLevel];
+
+        const encounter: Encounter = {
+          resourceType: 'Encounter',
           status: 'arrived',
-        });
-
-        // Create an encounter for this appointment
-        if (item.patientId) {
-          // Get practitioner from appointment
-          const practitionerParticipant = item.appointment.participant?.find((p) =>
-            p.actor?.reference?.startsWith('Practitioner/')
-          );
-
-          const encounter: Encounter = {
-            resourceType: 'Encounter',
-            status: 'arrived',
-            class: {
-              system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
-              code: 'AMB',
-              display: 'ambulatory',
-            },
-            subject: {
-              reference: `Patient/${item.patientId}`,
-              display: item.patientName,
-            },
-            appointment: [{ reference: `Appointment/${item.id}` }],
-            period: {
-              start: new Date().toISOString(),
-            },
-            extension: [
+          class: {
+            system: 'http://terminology.hl7.org/CodeSystem/v3-ActCode',
+            code: 'AMB',
+            display: 'ambulatory',
+          },
+          subject: {
+            reference: `Patient/${item.patientId}`,
+            display: item.patientName,
+          },
+          appointment: [{ reference: `Appointment/${item.id}` }],
+          period: {
+            start: new Date().toISOString(),
+          },
+          priority: {
+            coding: [
               {
-                url: FHIR_EXTENSIONS.QUEUE_NUMBER,
-                valueInteger: Math.floor(Math.random() * 900) + 100,
-              },
-              {
-                url: FHIR_EXTENSIONS.CHECK_IN_TIME,
-                valueDateTime: new Date().toISOString(),
+                system: 'https://nigeria-emr.com/triage-level',
+                code: selectedTriageLevel,
+                display: triageInfo.name,
               },
             ],
-          };
+          },
+          extension: [
+            {
+              url: FHIR_EXTENSIONS.QUEUE_NUMBER,
+              valueInteger: Math.floor(Math.random() * 900) + 100,
+            },
+            {
+              url: FHIR_EXTENSIONS.CHECK_IN_TIME,
+              valueDateTime: new Date().toISOString(),
+            },
+            {
+              url: FHIR_EXTENSIONS.PRIORITY,
+              valueCode: selectedTriageLevel,
+            },
+            {
+              url: TRIAGE_EXTENSIONS.LEVEL,
+              valueCode: selectedTriageLevel,
+            },
+            {
+              url: TRIAGE_EXTENSIONS.TARGET_MINUTES,
+              valueInteger: triageInfo.targetMinutes,
+            },
+            ...(triageNotes.trim()
+              ? [
+                  {
+                    url: TRIAGE_EXTENSIONS.NOTES,
+                    valueString: triageNotes.trim(),
+                  },
+                ]
+              : []),
+            {
+              url: TRIAGE_EXTENSIONS.TIMESTAMP,
+              valueDateTime: new Date().toISOString(),
+            },
+          ],
+        };
 
-          // Add practitioner participant if available from appointment
-          if (practitionerParticipant?.actor?.reference) {
-            encounter.participant = [
-              {
-                individual: {
-                  reference: practitionerParticipant.actor.reference,
-                  display: practitionerParticipant.actor.display,
-                },
+        // Add practitioner participant if available from appointment
+        if (practitionerParticipant?.actor?.reference) {
+          encounter.participant = [
+            {
+              individual: {
+                reference: practitionerParticipant.actor.reference,
+                display: practitionerParticipant.actor.display,
               },
-            ];
-          }
-
-          await medplum.createResource<Encounter>(encounter);
+            },
+          ];
         }
 
-        // Refresh
-        fetchQueue({ silent: true }).catch(showErrorNotification);
-      } catch (error) {
-        showErrorNotification(error);
+        await medplum.createResource<Encounter>(encounter);
       }
-    },
-    [medplum, fetchQueue]
-  );
+
+      // Close modal and refresh
+      closeTriageModal();
+      setSelectedAppointmentForTriage(null);
+      fetchQueue({ silent: true }).catch(showErrorNotification);
+    } catch (error) {
+      showErrorNotification(error);
+    } finally {
+      setCheckingIn(false);
+    }
+  }, [medplum, fetchQueue, selectedAppointmentForTriage, selectedTriageLevel, triageNotes, closeTriageModal]);
 
   const handleCancelAppointment = useCallback(
     async (item: AppointmentItem) => {
@@ -685,7 +768,7 @@ export function QueueDisplay(props: QueueDisplayProps): JSX.Element {
                             variant="light"
                             color="green"
                             leftSection={<IconCheck size={14} />}
-                            onClick={() => handleCheckInAppointment(item)}
+                            onClick={() => handleStartCheckIn(item)}
                           >
                             Check In
                           </Button>
@@ -898,6 +981,111 @@ export function QueueDisplay(props: QueueDisplayProps): JSX.Element {
           )}
         </Tabs.Panel>
       </Tabs>
+
+      {/* Triage Modal */}
+      <Modal
+        opened={triageModalOpened}
+        onClose={closeTriageModal}
+        title="Patient Check-In & Triage"
+        size="lg"
+      >
+        {selectedAppointmentForTriage && (
+          <Stack gap="md">
+            {/* Patient Info */}
+            <Card withBorder padding="sm">
+              <Group gap="md">
+                <IconUser size={24} />
+                <div>
+                  <Text fw={600}>{selectedAppointmentForTriage.patientName}</Text>
+                  <Text size="sm" c="dimmed">
+                    {selectedAppointmentForTriage.time} • {selectedAppointmentForTriage.doctorName}
+                    {selectedAppointmentForTriage.type && ` • ${selectedAppointmentForTriage.type}`}
+                  </Text>
+                </div>
+              </Group>
+            </Card>
+
+            {/* Triage Level Selection */}
+            <div>
+              <Text fw={600} mb="sm">
+                Triage Priority
+              </Text>
+              <Radio.Group
+                value={selectedTriageLevel}
+                onChange={(value) => setSelectedTriageLevel(value as TriageLevel)}
+              >
+                <Stack gap="xs">
+                  {(['green', 'blue', 'yellow', 'orange', 'red'] as TriageLevel[]).map((level) => {
+                    const info = TRIAGE_LEVELS[level];
+                    return (
+                      <Card
+                        key={level}
+                        withBorder
+                        padding="sm"
+                        style={{
+                          cursor: 'pointer',
+                          borderColor:
+                            selectedTriageLevel === level ? info.color : 'var(--mantine-color-gray-3)',
+                          borderWidth: selectedTriageLevel === level ? 2 : 1,
+                          backgroundColor: selectedTriageLevel === level ? info.backgroundColor : undefined,
+                        }}
+                        onClick={() => setSelectedTriageLevel(level)}
+                      >
+                        <Group justify="space-between">
+                          <Group gap="sm">
+                            <Radio value={level} />
+                            <Box
+                              style={{
+                                width: 16,
+                                height: 16,
+                                borderRadius: '50%',
+                                backgroundColor: info.color,
+                              }}
+                            />
+                            <div>
+                              <Text fw={500}>{info.name}</Text>
+                              <Text size="xs" c="dimmed">
+                                {info.description}
+                              </Text>
+                            </div>
+                          </Group>
+                          <Badge color="gray" variant="light" size="sm">
+                            {info.targetMinutes === 0 ? 'Immediate' : `${info.targetMinutes} min`}
+                          </Badge>
+                        </Group>
+                      </Card>
+                    );
+                  })}
+                </Stack>
+              </Radio.Group>
+            </div>
+
+            {/* Triage Notes */}
+            <Textarea
+              label="Triage Notes (Optional)"
+              placeholder="Brief notes about patient's condition, chief complaint, or reason for visit..."
+              minRows={2}
+              value={triageNotes}
+              onChange={(e) => setTriageNotes(e.currentTarget.value)}
+            />
+
+            {/* Actions */}
+            <Group justify="flex-end" mt="md">
+              <Button variant="subtle" onClick={closeTriageModal} disabled={checkingIn}>
+                Cancel
+              </Button>
+              <Button
+                color="green"
+                leftSection={<IconCheck size={16} />}
+                onClick={handleCheckInWithTriage}
+                loading={checkingIn}
+              >
+                Complete Check-In
+              </Button>
+            </Group>
+          </Stack>
+        )}
+      </Modal>
     </Stack>
   );
 }

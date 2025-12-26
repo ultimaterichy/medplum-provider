@@ -1,14 +1,22 @@
 // SPDX-FileCopyrightText: Copyright Orangebot, Inc. and Medplum contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { Alert, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
+import { Alert, Badge, Box, Button, Card, Group, Modal, Radio, Stack, Text, Textarea, Title } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { notifications } from '@mantine/notifications';
 import { formatHumanName } from '@medplum/core';
 import type { Appointment, Encounter, Patient } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import { IconAlertCircle, IconCheck, IconClock, IconUser } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
+import {
+  DEFAULT_TRIAGE_LEVEL,
+  FHIR_EXTENSIONS,
+  TRIAGE_EXTENSIONS,
+  TRIAGE_LEVELS,
+  type TriageLevel,
+} from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { PatientBanner } from '../common/PatientBanner';
 import { PatientSearch } from '../common/PatientSearch';
@@ -25,6 +33,7 @@ interface AppointmentDisplay {
   doctorName: string;
   time: string;
   type: string;
+  status: Appointment['status'];
 }
 
 function generateQueueNumber(): number {
@@ -42,6 +51,11 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
   const [selectedAppointment, setSelectedAppointment] = useState<AppointmentDisplay | undefined>();
   const [loadingAppointments, setLoadingAppointments] = useState(false);
 
+  // Triage modal state
+  const [triageModalOpened, { open: openTriageModal, close: closeTriageModal }] = useDisclosure(false);
+  const [selectedTriageLevel, setSelectedTriageLevel] = useState<TriageLevel>(DEFAULT_TRIAGE_LEVEL);
+  const [triageNotes, setTriageNotes] = useState('');
+
   // Fetch today's appointments for selected patient
   useEffect(() => {
     if (!selectedPatient?.id) {
@@ -55,12 +69,16 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
       try {
         const today = new Date().toISOString().split('T')[0];
         const startOfDay = `${today}T00:00:00Z`;
-        const endOfDay = `${today}T23:59:59Z`;
 
-        const results = await medplum.searchResources(
-          'Appointment',
-          `patient=Patient/${selectedPatient.id}&date=ge${startOfDay}&date=le${endOfDay}&status=booked`
-        );
+        // Search for appointments that are booked, pending, or proposed (not yet checked in)
+        // Using object format for search params for better reliability
+        const results = await medplum.searchResources('Appointment', {
+          patient: `Patient/${selectedPatient.id}`,
+          date: `ge${startOfDay}`,
+          'status:not': 'fulfilled,cancelled,noshow',
+          _sort: 'date',
+          _count: '20',
+        });
 
         const appointmentDisplays: AppointmentDisplay[] = results.map((appointment) => {
           const practitionerParticipant = appointment.participant?.find((p) =>
@@ -80,6 +98,7 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
             doctorName,
             time,
             type,
+            status: appointment.status,
           };
         });
 
@@ -95,7 +114,19 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
     fetchAppointments();
   }, [selectedPatient, medplum]);
 
-  const handleCheckIn = useCallback(async () => {
+  // Open triage modal
+  const handleStartCheckIn = useCallback(() => {
+    if (!selectedPatient || !selectedAppointment) {
+      showErrorNotification('Please select a patient and appointment');
+      return;
+    }
+    setSelectedTriageLevel(DEFAULT_TRIAGE_LEVEL);
+    setTriageNotes('');
+    openTriageModal();
+  }, [selectedPatient, selectedAppointment, openTriageModal]);
+
+  // Perform actual check-in with triage
+  const handleCheckInWithTriage = useCallback(async () => {
     if (!selectedPatient || !selectedAppointment) {
       showErrorNotification('Please select a patient and appointment');
       return;
@@ -111,6 +142,8 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
 
       // Create encounter for this visit
       const queueNumber = generateQueueNumber();
+      const triageInfo = TRIAGE_LEVELS[selectedTriageLevel];
+
       const encounter: Encounter = {
         resourceType: 'Encounter',
         status: 'arrived',
@@ -131,6 +164,15 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
         period: {
           start: new Date().toISOString(),
         },
+        priority: {
+          coding: [
+            {
+              system: 'https://nigeria-emr.com/triage-level',
+              code: selectedTriageLevel,
+              display: triageInfo.name,
+            },
+          ],
+        },
         extension: [
           {
             url: FHIR_EXTENSIONS.QUEUE_NUMBER,
@@ -138,6 +180,30 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
           },
           {
             url: FHIR_EXTENSIONS.CHECK_IN_TIME,
+            valueDateTime: new Date().toISOString(),
+          },
+          {
+            url: FHIR_EXTENSIONS.PRIORITY,
+            valueCode: selectedTriageLevel,
+          },
+          {
+            url: TRIAGE_EXTENSIONS.LEVEL,
+            valueCode: selectedTriageLevel,
+          },
+          {
+            url: TRIAGE_EXTENSIONS.TARGET_MINUTES,
+            valueInteger: triageInfo.targetMinutes,
+          },
+          ...(triageNotes.trim()
+            ? [
+                {
+                  url: TRIAGE_EXTENSIONS.NOTES,
+                  valueString: triageNotes.trim(),
+                },
+              ]
+            : []),
+          {
+            url: TRIAGE_EXTENSIONS.TIMESTAMP,
             valueDateTime: new Date().toISOString(),
           },
         ],
@@ -160,13 +226,44 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
 
       const createdEncounter = await medplum.createResource(encounter);
 
+      // Close modal and show success
+      closeTriageModal();
+
+      // Show success notification
+      notifications.show({
+        title: 'Check-In Complete',
+        message: `${selectedPatient.name?.[0] ? formatHumanName(selectedPatient.name[0]) : 'Patient'} has been checked in with queue number ${queueNumber}`,
+        color: 'green',
+        icon: <IconCheck size={16} />,
+      });
+
+      // Reset selection
+      setSelectedAppointment(undefined);
+
+      // Refresh appointments list
+      setAppointments((prev) =>
+        prev.map((appt) =>
+          appt.appointment.id === selectedAppointment.appointment.id
+            ? { ...appt, status: 'arrived' as const }
+            : appt
+        )
+      );
+
       onSuccess?.(createdEncounter);
     } catch (error) {
       showErrorNotification(error);
     } finally {
       setLoading(false);
     }
-  }, [selectedPatient, selectedAppointment, medplum, onSuccess]);
+  }, [
+    selectedPatient,
+    selectedAppointment,
+    medplum,
+    onSuccess,
+    selectedTriageLevel,
+    triageNotes,
+    closeTriageModal,
+  ]);
 
   return (
     <Stack gap="lg">
@@ -202,46 +299,67 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
               </Alert>
             ) : (
               <Stack gap="sm">
-                {appointments.map((appt) => (
-                  <Card
-                    key={appt.appointment.id}
-                    padding="sm"
-                    radius="sm"
-                    withBorder
-                    style={{
-                      cursor: 'pointer',
-                      borderColor:
-                        selectedAppointment?.appointment.id === appt.appointment.id
-                          ? 'var(--mantine-color-blue-6)'
-                          : undefined,
-                      backgroundColor:
-                        selectedAppointment?.appointment.id === appt.appointment.id
-                          ? 'var(--mantine-color-blue-light)'
-                          : undefined,
-                    }}
-                    onClick={() => setSelectedAppointment(appt)}
-                  >
-                    <Group justify="space-between">
-                      <Group gap="sm">
-                        <IconClock size={20} />
-                        <div>
-                          <Text fw={500}>{appt.time}</Text>
+                {appointments.map((appt) => {
+                  const isAlreadyArrived = appt.status === 'arrived';
+                  const canCheckIn = appt.status === 'booked' || appt.status === 'pending' || appt.status === 'proposed';
+
+                  return (
+                    <Card
+                      key={appt.appointment.id}
+                      padding="sm"
+                      radius="sm"
+                      withBorder
+                      style={{
+                        cursor: canCheckIn ? 'pointer' : 'default',
+                        borderColor:
+                          selectedAppointment?.appointment.id === appt.appointment.id
+                            ? 'var(--mantine-color-blue-6)'
+                            : undefined,
+                        backgroundColor:
+                          selectedAppointment?.appointment.id === appt.appointment.id
+                            ? 'var(--mantine-color-blue-light)'
+                            : isAlreadyArrived
+                              ? 'var(--mantine-color-gray-0)'
+                              : undefined,
+                        opacity: isAlreadyArrived ? 0.7 : 1,
+                      }}
+                      onClick={() => canCheckIn && setSelectedAppointment(appt)}
+                    >
+                      <Group justify="space-between">
+                        <Group gap="sm">
+                          <IconClock size={20} />
+                          <div>
+                            <Text fw={500}>{appt.time}</Text>
+                            <Text size="sm" c="dimmed">
+                              {appt.doctorName}
+                            </Text>
+                          </div>
+                        </Group>
+                        <Group gap="xs">
                           <Text size="sm" c="dimmed">
-                            {appt.doctorName}
+                            {appt.type}
                           </Text>
-                        </div>
+                          {isAlreadyArrived ? (
+                            <Badge color="green" size="sm">
+                              Arrived
+                            </Badge>
+                          ) : appt.status === 'booked' ? (
+                            <Badge color="blue" size="sm">
+                              Booked
+                            </Badge>
+                          ) : (
+                            <Badge color="gray" size="sm">
+                              {appt.status}
+                            </Badge>
+                          )}
+                          {selectedAppointment?.appointment.id === appt.appointment.id && canCheckIn && (
+                            <IconCheck size={20} color="var(--mantine-color-blue-6)" />
+                          )}
+                        </Group>
                       </Group>
-                      <Group gap="xs">
-                        <Text size="sm" c="dimmed">
-                          {appt.type}
-                        </Text>
-                        {selectedAppointment?.appointment.id === appt.appointment.id && (
-                          <IconCheck size={20} color="var(--mantine-color-blue-6)" />
-                        )}
-                      </Group>
-                    </Group>
-                  </Card>
-                ))}
+                    </Card>
+                  );
+                })}
               </Stack>
             )}
           </Stack>
@@ -269,13 +387,120 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
                   Cancel
                 </Button>
               )}
-              <Button onClick={handleCheckIn} loading={loading} leftSection={<IconCheck size={16} />}>
+              <Button onClick={handleStartCheckIn} loading={loading} leftSection={<IconCheck size={16} />}>
                 Complete Check-In
               </Button>
             </Group>
           </Stack>
         </Card>
       )}
+
+      {/* Triage Modal */}
+      <Modal
+        opened={triageModalOpened}
+        onClose={closeTriageModal}
+        title="Patient Check-In & Triage"
+        size="lg"
+      >
+        {selectedPatient && selectedAppointment && (
+          <Stack gap="md">
+            {/* Patient Info */}
+            <Card withBorder padding="sm">
+              <Group gap="md">
+                <IconUser size={24} />
+                <div>
+                  <Text fw={600}>
+                    {selectedPatient.name?.[0] ? formatHumanName(selectedPatient.name[0]) : 'Unknown Patient'}
+                  </Text>
+                  <Text size="sm" c="dimmed">
+                    {selectedAppointment.time} • {selectedAppointment.doctorName}
+                    {selectedAppointment.type && ` • ${selectedAppointment.type}`}
+                  </Text>
+                </div>
+              </Group>
+            </Card>
+
+            {/* Triage Level Selection */}
+            <div>
+              <Text fw={600} mb="sm">
+                Triage Priority
+              </Text>
+              <Radio.Group
+                value={selectedTriageLevel}
+                onChange={(value) => setSelectedTriageLevel(value as TriageLevel)}
+              >
+                <Stack gap="xs">
+                  {(['green', 'blue', 'yellow', 'orange', 'red'] as TriageLevel[]).map((level) => {
+                    const info = TRIAGE_LEVELS[level];
+                    return (
+                      <Card
+                        key={level}
+                        withBorder
+                        padding="sm"
+                        style={{
+                          cursor: 'pointer',
+                          borderColor:
+                            selectedTriageLevel === level ? info.color : 'var(--mantine-color-gray-3)',
+                          borderWidth: selectedTriageLevel === level ? 2 : 1,
+                          backgroundColor: selectedTriageLevel === level ? info.backgroundColor : undefined,
+                        }}
+                        onClick={() => setSelectedTriageLevel(level)}
+                      >
+                        <Group justify="space-between">
+                          <Group gap="sm">
+                            <Radio value={level} />
+                            <Box
+                              style={{
+                                width: 16,
+                                height: 16,
+                                borderRadius: '50%',
+                                backgroundColor: info.color,
+                              }}
+                            />
+                            <div>
+                              <Text fw={500}>{info.name}</Text>
+                              <Text size="xs" c="dimmed">
+                                {info.description}
+                              </Text>
+                            </div>
+                          </Group>
+                          <Badge color="gray" variant="light" size="sm">
+                            {info.targetMinutes === 0 ? 'Immediate' : `${info.targetMinutes} min`}
+                          </Badge>
+                        </Group>
+                      </Card>
+                    );
+                  })}
+                </Stack>
+              </Radio.Group>
+            </div>
+
+            {/* Triage Notes */}
+            <Textarea
+              label="Triage Notes (Optional)"
+              placeholder="Brief notes about patient's condition, chief complaint, or reason for visit..."
+              minRows={2}
+              value={triageNotes}
+              onChange={(e) => setTriageNotes(e.currentTarget.value)}
+            />
+
+            {/* Actions */}
+            <Group justify="flex-end" mt="md">
+              <Button variant="subtle" onClick={closeTriageModal} disabled={loading}>
+                Cancel
+              </Button>
+              <Button
+                color="green"
+                leftSection={<IconCheck size={16} />}
+                onClick={handleCheckInWithTriage}
+                loading={loading}
+              >
+                Complete Check-In
+              </Button>
+            </Group>
+          </Stack>
+        )}
+      </Modal>
     </Stack>
   );
 }
