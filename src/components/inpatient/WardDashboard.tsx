@@ -10,7 +10,6 @@ import {
   Loader,
   NativeSelect,
   Stack,
-  Table,
   Text,
   Title,
   Tooltip,
@@ -30,6 +29,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
+import { DataTable } from '../common/DataTable';
+import type { DataTableColumn } from '../common/DataTable';
 
 interface InpatientInfo {
   readonly id: string;
@@ -229,6 +230,109 @@ export function WardDashboard(props: WardDashboardProps): JSX.Element {
     return `${diffDays} days`;
   };
 
+  const columns: DataTableColumn<InpatientInfo>[] = [
+    {
+      key: 'bed',
+      label: 'Bed',
+      sortable: true,
+      render: (inpatient) => (
+        <>
+          <Text fw={600}>{inpatient.bedNumber}</Text>
+          <Text size="xs" c="dimmed">
+            {inpatient.ward}
+          </Text>
+        </>
+      ),
+    },
+    {
+      key: 'patient',
+      label: 'Patient',
+      render: (inpatient) => (
+        <Text fw={500}>
+          {inpatient.patient?.name?.[0]
+            ? formatHumanName(inpatient.patient.name[0])
+            : 'Unknown'}
+        </Text>
+      ),
+    },
+    {
+      key: 'diagnosis',
+      label: 'Diagnosis',
+      render: (inpatient) => (
+        <Text size="sm" lineClamp={1}>
+          {inpatient.diagnosis || '—'}
+        </Text>
+      ),
+    },
+    {
+      key: 'attending',
+      label: 'Attending',
+      render: (inpatient) => (
+        <Text size="sm">
+          {inpatient.attendingDoctor?.name?.[0]
+            ? formatHumanName(inpatient.attendingDoctor.name[0])
+            : '—'}
+        </Text>
+      ),
+    },
+    {
+      key: 'admitted',
+      label: 'Admitted',
+      render: (inpatient) => <Text size="sm">{formatDaysAdmitted(inpatient.admissionDate)}</Text>,
+    },
+    {
+      key: 'expectedDischarge',
+      label: 'Exp. Discharge',
+      render: (inpatient) => (
+        <Text size="sm" c={inpatient.expectedDischarge && new Date(inpatient.expectedDischarge) < new Date() ? 'red' : undefined}>
+          {formatExpectedDischarge(inpatient.expectedDischarge)}
+        </Text>
+      ),
+    },
+    {
+      key: 'tasks',
+      label: 'Tasks',
+      render: (inpatient) => (
+        <Group gap="xs">
+          {inpatient.pendingTasks > 0 && (
+            <Tooltip label={`${inpatient.pendingTasks} pending tasks`}>
+              <Badge size="sm" color="orange" variant="light">
+                {inpatient.pendingTasks}
+              </Badge>
+            </Tooltip>
+          )}
+          {inpatient.medicationsDue > 0 && (
+            <Tooltip label={`${inpatient.medicationsDue} medications due`}>
+              <Badge size="sm" color="blue" variant="light" leftSection={<IconPill size={10} />}>
+                {inpatient.medicationsDue}
+              </Badge>
+            </Tooltip>
+          )}
+          {inpatient.vitalsDue && (
+            <Tooltip label="Vitals due">
+              <Badge size="sm" color="red" variant="light" leftSection={<IconHeartbeat size={10} />}>
+                !
+              </Badge>
+            </Tooltip>
+          )}
+        </Group>
+      ),
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (inpatient) => (
+        <Badge
+          size="sm"
+          color={DISCHARGE_STATUS_CONFIG[inpatient.dischargeStatus].color}
+          variant="light"
+        >
+          {DISCHARGE_STATUS_CONFIG[inpatient.dischargeStatus].label}
+        </Badge>
+      ),
+    },
+  ];
+
   return (
     <Stack gap="md">
       <Card withBorder padding="lg" shadow="sm">
@@ -328,103 +432,16 @@ export function WardDashboard(props: WardDashboardProps): JSX.Element {
         <Group justify="center" py="xl">
           <Loader />
         </Group>
-      ) : filteredInpatients.length === 0 ? (
-        <Card withBorder padding="lg">
-          <Text c="dimmed">No inpatients found{selectedWard ? ` in ${selectedWard}` : ''}.</Text>
-        </Card>
       ) : (
         <Card withBorder padding="md" shadow="sm">
-          <Table striped highlightOnHover>
-            <Table.Thead>
-              <Table.Tr>
-                <Table.Th>Bed</Table.Th>
-                <Table.Th>Patient</Table.Th>
-                <Table.Th>Diagnosis</Table.Th>
-                <Table.Th>Attending</Table.Th>
-                <Table.Th>Admitted</Table.Th>
-                <Table.Th>Exp. Discharge</Table.Th>
-                <Table.Th>Tasks</Table.Th>
-                <Table.Th>Status</Table.Th>
-              </Table.Tr>
-            </Table.Thead>
-            <Table.Tbody>
-              {filteredInpatients.map((inpatient) => (
-                <Table.Tr
-                  key={inpatient.id}
-                  style={{ cursor: 'pointer' }}
-                  onClick={() => onPatientSelect?.(inpatient.encounter, inpatient.patient)}
-                >
-                  <Table.Td>
-                    <Text fw={600}>{inpatient.bedNumber}</Text>
-                    <Text size="xs" c="dimmed">
-                      {inpatient.ward}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text fw={500}>
-                      {inpatient.patient?.name?.[0]
-                        ? formatHumanName(inpatient.patient.name[0])
-                        : 'Unknown'}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text size="sm" lineClamp={1}>
-                      {inpatient.diagnosis || '—'}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text size="sm">
-                      {inpatient.attendingDoctor?.name?.[0]
-                        ? formatHumanName(inpatient.attendingDoctor.name[0])
-                        : '—'}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text size="sm">{formatDaysAdmitted(inpatient.admissionDate)}</Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Text size="sm" c={inpatient.expectedDischarge && new Date(inpatient.expectedDischarge) < new Date() ? 'red' : undefined}>
-                      {formatExpectedDischarge(inpatient.expectedDischarge)}
-                    </Text>
-                  </Table.Td>
-                  <Table.Td>
-                    <Group gap="xs">
-                      {inpatient.pendingTasks > 0 && (
-                        <Tooltip label={`${inpatient.pendingTasks} pending tasks`}>
-                          <Badge size="sm" color="orange" variant="light">
-                            {inpatient.pendingTasks}
-                          </Badge>
-                        </Tooltip>
-                      )}
-                      {inpatient.medicationsDue > 0 && (
-                        <Tooltip label={`${inpatient.medicationsDue} medications due`}>
-                          <Badge size="sm" color="blue" variant="light" leftSection={<IconPill size={10} />}>
-                            {inpatient.medicationsDue}
-                          </Badge>
-                        </Tooltip>
-                      )}
-                      {inpatient.vitalsDue && (
-                        <Tooltip label="Vitals due">
-                          <Badge size="sm" color="red" variant="light" leftSection={<IconHeartbeat size={10} />}>
-                            !
-                          </Badge>
-                        </Tooltip>
-                      )}
-                    </Group>
-                  </Table.Td>
-                  <Table.Td>
-                    <Badge
-                      size="sm"
-                      color={DISCHARGE_STATUS_CONFIG[inpatient.dischargeStatus].color}
-                      variant="light"
-                    >
-                      {DISCHARGE_STATUS_CONFIG[inpatient.dischargeStatus].label}
-                    </Badge>
-                  </Table.Td>
-                </Table.Tr>
-              ))}
-            </Table.Tbody>
-          </Table>
+          <DataTable
+            data={filteredInpatients}
+            columns={columns}
+            keyExtractor={(item) => item.id}
+            onRowClick={(item) => onPatientSelect?.(item.encounter, item.patient)}
+            emptyMessage={`No inpatients found${selectedWard ? ` in ${selectedWard}` : ''}.`}
+            selectable={false}
+          />
         </Card>
       )}
     </Stack>

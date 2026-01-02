@@ -10,7 +10,6 @@ import {
   Loader,
   SimpleGrid,
   Stack,
-  Table,
   Tabs,
   Text,
   Title,
@@ -26,11 +25,13 @@ import {
   IconStethoscope,
   IconUsers,
 } from '@tabler/icons-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { useNavigate } from 'react-router';
 import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
+import { DataTable } from '../common/DataTable';
+import type { DataTableColumn } from '../common/DataTable';
 
 interface QueuePatient {
   readonly id: string;
@@ -159,20 +160,20 @@ export function DoctorDashboard(): JSX.Element {
 
         // Process recent patients
         const recentList: QueuePatient[] = [];
-        for (const encounter of finishedEncounters) {
-          const patient = encounter.subject?.reference?.startsWith('Patient/')
-            ? await medplum.readReference<Patient>(encounter.subject as Reference<Patient>)
+        for (const finishedEncounter of finishedEncounters) {
+          const patient = finishedEncounter.subject?.reference?.startsWith('Patient/')
+            ? await medplum.readReference<Patient>(finishedEncounter.subject as Reference<Patient>)
             : undefined;
 
           if (patient) {
             recentList.push({
-              id: encounter.id as string,
-              encounter,
+              id: finishedEncounter.id as string,
+              encounter: finishedEncounter,
               patient,
               queueNumber: 0,
-              checkInTime: encounter.period?.end ?? encounter.period?.start ?? '',
-              appointmentType: encounter.type?.[0]?.coding?.[0]?.display,
-              status: encounter.status || 'finished',
+              checkInTime: finishedEncounter.period?.end ?? finishedEncounter.period?.start ?? '',
+              appointmentType: finishedEncounter.type?.[0]?.coding?.[0]?.display,
+              status: finishedEncounter.status || 'finished',
             });
           }
         }
@@ -271,6 +272,141 @@ export function DoctorDashboard(): JSX.Element {
     const mins = diffMins % 60;
     return `${hours}h ${mins}m`;
   };
+
+  const queueColumns: DataTableColumn<QueuePatient>[] = useMemo(
+    () => [
+      {
+        key: 'queueNumber',
+        label: 'Queue #',
+        width: 100,
+        sortable: true,
+        render: (qp) => (
+          <Badge size="lg" variant="filled" color="blue">
+            {qp.queueNumber}
+          </Badge>
+        ),
+      },
+      {
+        key: 'patient',
+        label: 'Patient',
+        render: (qp) => (
+          <Text fw={500}>{qp.patient.name?.[0] ? formatHumanName(qp.patient.name[0]) : 'Unknown'}</Text>
+        ),
+      },
+      {
+        key: 'type',
+        label: 'Type',
+        render: (qp) => (
+          <Text size="sm" c="dimmed">
+            {qp.appointmentType || 'General'}
+          </Text>
+        ),
+      },
+      {
+        key: 'waitTime',
+        label: 'Wait Time',
+        render: (qp) => (
+          <Badge size="sm" variant="light" color="gray">
+            {formatWaitTime(qp.checkInTime)}
+          </Badge>
+        ),
+      },
+    ],
+    []
+  );
+
+  const inProgressColumns: DataTableColumn<QueuePatient>[] = useMemo(
+    () => [
+      {
+        key: 'patient',
+        label: 'Patient',
+        render: (qp) => (
+          <Text fw={500}>{qp.patient.name?.[0] ? formatHumanName(qp.patient.name[0]) : 'Unknown'}</Text>
+        ),
+      },
+      {
+        key: 'type',
+        label: 'Type',
+        render: (qp) => (
+          <Text size="sm" c="dimmed">
+            {qp.appointmentType || 'General'}
+          </Text>
+        ),
+      },
+      {
+        key: 'started',
+        label: 'Started',
+        render: (qp) => <Text size="sm">{formatWaitTime(qp.checkInTime)}</Text>,
+      },
+    ],
+    []
+  );
+
+  const resultColumns: DataTableColumn<PendingResult>[] = useMemo(
+    () => [
+      {
+        key: 'patient',
+        label: 'Patient',
+        render: (r) => <Text fw={500}>{r.patientName}</Text>,
+      },
+      {
+        key: 'test',
+        label: 'Test',
+        render: (r) => <Text size="sm">{r.testName}</Text>,
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        render: (r) => (
+          <Badge size="sm" color={r.status === 'preliminary' ? 'yellow' : 'gray'}>
+            {r.status}
+          </Badge>
+        ),
+      },
+      {
+        key: 'ordered',
+        label: 'Ordered',
+        render: (r) => <Text size="sm">{r.orderedDate ? new Date(r.orderedDate).toLocaleDateString() : '—'}</Text>,
+      },
+    ],
+    []
+  );
+
+  const recentColumns: DataTableColumn<QueuePatient>[] = useMemo(
+    () => [
+      {
+        key: 'patient',
+        label: 'Patient',
+        render: (qp) => (
+          <Text fw={500}>{qp.patient.name?.[0] ? formatHumanName(qp.patient.name[0]) : 'Unknown'}</Text>
+        ),
+      },
+      {
+        key: 'type',
+        label: 'Type',
+        render: (qp) => (
+          <Text size="sm" c="dimmed">
+            {qp.appointmentType || 'General'}
+          </Text>
+        ),
+      },
+      {
+        key: 'completed',
+        label: 'Completed',
+        render: (qp) => (
+          <Text size="sm">
+            {qp.checkInTime
+              ? new Date(qp.checkInTime).toLocaleTimeString('en-NG', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })
+              : '—'}
+          </Text>
+        ),
+      },
+    ],
+    []
+  );
 
   if (loading) {
     return (
@@ -390,200 +526,63 @@ export function DoctorDashboard(): JSX.Element {
 
           {/* Queue Tab */}
           <Tabs.Panel value="queue" pt="md">
-            {queuePatients.length === 0 ? (
-              <Text c="dimmed" ta="center" py="xl">
-                No patients waiting in your queue.
-              </Text>
-            ) : (
-              <Table striped highlightOnHover>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>Queue #</Table.Th>
-                    <Table.Th>Patient</Table.Th>
-                    <Table.Th>Type</Table.Th>
-                    <Table.Th>Wait Time</Table.Th>
-                    <Table.Th>Action</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {queuePatients.map((qp) => (
-                    <Table.Tr key={qp.id}>
-                      <Table.Td>
-                        <Badge size="lg" variant="filled" color="blue">
-                          {qp.queueNumber}
-                        </Badge>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text fw={500}>
-                          {qp.patient.name?.[0] ? formatHumanName(qp.patient.name[0]) : 'Unknown'}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm" c="dimmed">
-                          {qp.appointmentType || 'General'}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Badge size="sm" variant="light" color="gray">
-                          {formatWaitTime(qp.checkInTime)}
-                        </Badge>
-                      </Table.Td>
-                      <Table.Td>
-                        <Button size="xs" onClick={() => startConsultation(qp)}>
-                          Start Consultation
-                        </Button>
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            )}
+            <DataTable
+              data={queuePatients}
+              columns={queueColumns}
+              keyExtractor={(item) => item.id}
+              emptyMessage="No patients waiting in your queue."
+              renderRowActions={(item) => (
+                <Button size="xs" onClick={() => startConsultation(item)}>
+                  Start Consultation
+                </Button>
+              )}
+              actionsColumnWidth={160}
+            />
           </Tabs.Panel>
 
           {/* In Progress Tab */}
           <Tabs.Panel value="in-progress" pt="md">
-            {inProgressPatients.length === 0 ? (
-              <Text c="dimmed" ta="center" py="xl">
-                No consultations in progress.
-              </Text>
-            ) : (
-              <Table striped highlightOnHover>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>Patient</Table.Th>
-                    <Table.Th>Type</Table.Th>
-                    <Table.Th>Started</Table.Th>
-                    <Table.Th>Action</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {inProgressPatients.map((qp) => (
-                    <Table.Tr key={qp.id}>
-                      <Table.Td>
-                        <Text fw={500}>
-                          {qp.patient.name?.[0] ? formatHumanName(qp.patient.name[0]) : 'Unknown'}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm" c="dimmed">
-                          {qp.appointmentType || 'General'}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm">{formatWaitTime(qp.checkInTime)}</Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Button size="xs" variant="light" onClick={() => continueConsultation(qp)}>
-                          Continue
-                        </Button>
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            )}
+            <DataTable
+              data={inProgressPatients}
+              columns={inProgressColumns}
+              keyExtractor={(item) => item.id}
+              emptyMessage="No consultations in progress."
+              renderRowActions={(item) => (
+                <Button size="xs" variant="light" onClick={() => continueConsultation(item)}>
+                  Continue
+                </Button>
+              )}
+            />
           </Tabs.Panel>
 
           {/* Pending Results Tab */}
           <Tabs.Panel value="results" pt="md">
-            {pendingResults.length === 0 ? (
-              <Text c="dimmed" ta="center" py="xl">
-                No pending results to review.
-              </Text>
-            ) : (
-              <Table striped highlightOnHover>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>Patient</Table.Th>
-                    <Table.Th>Test</Table.Th>
-                    <Table.Th>Status</Table.Th>
-                    <Table.Th>Ordered</Table.Th>
-                    <Table.Th>Action</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {pendingResults.map((result) => (
-                    <Table.Tr key={result.id}>
-                      <Table.Td>
-                        <Text fw={500}>{result.patientName}</Text>
-                      </Table.Td>
-                      <Table.Td>{result.testName}</Table.Td>
-                      <Table.Td>
-                        <Badge
-                          size="sm"
-                          color={result.status === 'preliminary' ? 'yellow' : 'gray'}
-                        >
-                          {result.status}
-                        </Badge>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm">
-                          {result.orderedDate
-                            ? new Date(result.orderedDate).toLocaleDateString()
-                            : '—'}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Button size="xs" variant="light" onClick={() => viewResult(result)}>
-                          View
-                        </Button>
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            )}
+            <DataTable
+              data={pendingResults}
+              columns={resultColumns}
+              keyExtractor={(item) => item.id}
+              emptyMessage="No pending results to review."
+              renderRowActions={(item) => (
+                <Button size="xs" variant="light" onClick={() => viewResult(item)}>
+                  View
+                </Button>
+              )}
+            />
           </Tabs.Panel>
 
           {/* Recent Tab */}
           <Tabs.Panel value="recent" pt="md">
-            {recentPatients.length === 0 ? (
-              <Text c="dimmed" ta="center" py="xl">
-                No patients seen today.
-              </Text>
-            ) : (
-              <Table striped highlightOnHover>
-                <Table.Thead>
-                  <Table.Tr>
-                    <Table.Th>Patient</Table.Th>
-                    <Table.Th>Type</Table.Th>
-                    <Table.Th>Completed</Table.Th>
-                    <Table.Th>Action</Table.Th>
-                  </Table.Tr>
-                </Table.Thead>
-                <Table.Tbody>
-                  {recentPatients.map((qp) => (
-                    <Table.Tr key={qp.id}>
-                      <Table.Td>
-                        <Text fw={500}>
-                          {qp.patient.name?.[0] ? formatHumanName(qp.patient.name[0]) : 'Unknown'}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm" c="dimmed">
-                          {qp.appointmentType || 'General'}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Text size="sm">
-                          {qp.checkInTime
-                            ? new Date(qp.checkInTime).toLocaleTimeString('en-NG', {
-                                hour: '2-digit',
-                                minute: '2-digit',
-                              })
-                            : '—'}
-                        </Text>
-                      </Table.Td>
-                      <Table.Td>
-                        <Button size="xs" variant="subtle" onClick={() => viewPatientChart(qp)}>
-                          View Chart
-                        </Button>
-                      </Table.Td>
-                    </Table.Tr>
-                  ))}
-                </Table.Tbody>
-              </Table>
-            )}
+            <DataTable
+              data={recentPatients}
+              columns={recentColumns}
+              keyExtractor={(item) => item.id}
+              emptyMessage="No patients seen today."
+              renderRowActions={(item) => (
+                <Button size="xs" variant="subtle" onClick={() => viewPatientChart(item)}>
+                  View Chart
+                </Button>
+              )}
+            />
           </Tabs.Panel>
         </Tabs>
       </Card>

@@ -209,6 +209,12 @@ export interface NigeriaPatientInfo {
   readonly insurance?: InsuranceInfo;
 }
 
+/**
+ * Alias for NigeriaPatientInfo for backward compatibility
+ * @see NigeriaPatientInfo
+ */
+export type NigeriaPatient = NigeriaPatientInfo;
+
 // ============================================
 // Vital Signs
 // ============================================

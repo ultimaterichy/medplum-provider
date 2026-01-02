@@ -11,7 +11,6 @@ import {
   Modal,
   SimpleGrid,
   Stack,
-  Table,
   Tabs,
   Text,
   Textarea,
@@ -41,10 +40,12 @@ import {
   IconRefresh,
   IconUsers,
 } from '@tabler/icons-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
+import { DataTable } from '../common/DataTable';
+import type { DataTableColumn } from '../common/DataTable';
 
 interface InpatientListItem {
   readonly id: string;
@@ -109,19 +110,16 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
   const [refreshing, setRefreshing] = useState(false);
   const [activeTab, setActiveTab] = useState<string | null>('patients');
 
-  // Data states
   const [inpatients, setInpatients] = useState<InpatientListItem[]>([]);
   const [medications, setMedications] = useState<MedicationDue[]>([]);
   const [vitalsRecords, setVitalsRecords] = useState<VitalsRecord[]>([]);
   const [notes, setNotes] = useState<NursingNote[]>([]);
   const [tasks, setTasks] = useState<TaskItem[]>([]);
 
-  // Modal states
   const [vitalsModalOpened, { open: openVitalsModal, close: closeVitalsModal }] = useDisclosure(false);
   const [noteModalOpened, { open: openNoteModal, close: closeNoteModal }] = useDisclosure(false);
   const [selectedPatient, setSelectedPatient] = useState<InpatientListItem | null>(null);
 
-  // Vitals form state
   const [vitalsForm, setVitalsForm] = useState({
     temperature: '',
     heartRate: '',
@@ -130,7 +128,6 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
     oxygenSaturation: '',
   });
 
-  // Note form state
   const [noteContent, setNoteContent] = useState('');
   const [savingVitals, setSavingVitals] = useState(false);
   const [savingNote, setSavingNote] = useState(false);
@@ -141,7 +138,6 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
         setRefreshing(true);
       }
       try {
-        // Fetch inpatient encounters
         const encounters = await medplum.searchResources('Encounter', {
           class: 'IMP',
           status: 'in-progress',
@@ -158,7 +154,6 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
 
           const encounterWard = wardExt?.valueString || 'Unknown';
 
-          // Filter by ward if specified
           if (ward && encounterWard !== ward) {
             continue;
           }
@@ -179,7 +174,6 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
               ward: encounterWard,
             });
 
-            // Check for last vitals
             const lastVitalsObs = await medplum.searchResources('Observation', {
               subject: `Patient/${patient.id}`,
               category: 'vital-signs',
@@ -197,18 +191,16 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
               patientName,
               bedNumber,
               lastVitals: lastVitalsDate,
-              vitalsDue: hoursSinceVitals >= 4, // Vitals due every 4 hours
+              vitalsDue: hoursSinceVitals >= 4,
             });
           }
         }
 
-        // Sort by bed number
         inpatientList.sort((a, b) => a.bedNumber.localeCompare(b.bedNumber, undefined, { numeric: true }));
 
         setInpatients(inpatientList);
         setVitalsRecords(vitalsData);
 
-        // Fetch medication requests for these patients
         const allMedications: MedicationDue[] = [];
         for (const inpatient of inpatientList) {
           const requests = await medplum.searchResources('MedicationRequest', {
@@ -226,14 +218,13 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
               medicationName: request.medicationCodeableConcept?.text || 'Unknown medication',
               dosage: request.dosageInstruction?.[0]?.doseAndRate?.[0]?.doseQuantity?.value?.toString() || '',
               route: request.dosageInstruction?.[0]?.route?.text || '',
-              dueTime: 'Now', // Simplified
+              dueTime: 'Now',
               status: 'due',
             });
           }
         }
         setMedications(allMedications);
 
-        // Fetch tasks
         const taskList: TaskItem[] = [];
         for (const inpatient of inpatientList) {
           const encounterTasks = await medplum.searchResources('Task', {
@@ -259,7 +250,6 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
         }
         setTasks(taskList);
 
-        // Fetch recent nursing notes (DocumentReference)
         const notesList: NursingNote[] = [];
         for (const inpatient of inpatientList) {
           const docs = await medplum.searchResources('DocumentReference', {
@@ -367,7 +357,6 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
       addObservation(vitalsForm.respiratoryRate, '9279-1', 'Respiratory rate', '/min');
       addObservation(vitalsForm.oxygenSaturation, '59408-5', 'Oxygen saturation', '%');
 
-      // Blood pressure as string observation
       if (vitalsForm.bloodPressure) {
         observations.push({
           resourceType: 'Observation',
@@ -487,7 +476,6 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
 
         await medplum.createResource(administration);
 
-        // Update local state
         setMedications((prev) => prev.filter((m) => m.id !== medication.id));
       } catch (error) {
         showErrorNotification(error);
@@ -510,6 +498,138 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
       }
     },
     [medplum]
+  );
+
+  const patientColumns: DataTableColumn<InpatientListItem>[] = useMemo(
+    () => [
+      {
+        key: 'bed',
+        label: 'Bed',
+        render: (i) => <Text fw={600}>{i.bedNumber}</Text>,
+      },
+      {
+        key: 'patient',
+        label: 'Patient',
+        render: (i) => (
+          <Text fw={500}>{i.patient.name?.[0] ? formatHumanName(i.patient.name[0]) : 'Unknown'}</Text>
+        ),
+      },
+      {
+        key: 'ward',
+        label: 'Ward',
+        render: (i) => <Text>{i.ward}</Text>,
+      },
+    ],
+    []
+  );
+
+  const medicationColumns: DataTableColumn<MedicationDue>[] = useMemo(
+    () => [
+      {
+        key: 'patient',
+        label: 'Patient',
+        render: (m) => (
+          <Text fw={500}>{m.patient.name?.[0] ? formatHumanName(m.patient.name[0]) : 'Unknown'}</Text>
+        ),
+      },
+      {
+        key: 'medication',
+        label: 'Medication',
+        render: (m) => <Text>{m.medicationName}</Text>,
+      },
+      {
+        key: 'dosage',
+        label: 'Dosage',
+        render: (m) => <Text>{m.dosage}</Text>,
+      },
+      {
+        key: 'route',
+        label: 'Route',
+        render: (m) => <Text>{m.route}</Text>,
+      },
+      {
+        key: 'due',
+        label: 'Due',
+        render: (m) => (
+          <Badge color={m.status === 'overdue' ? 'red' : 'blue'} size="sm">
+            {m.dueTime}
+          </Badge>
+        ),
+      },
+    ],
+    []
+  );
+
+  const vitalsColumns: DataTableColumn<VitalsRecord>[] = useMemo(
+    () => [
+      {
+        key: 'bed',
+        label: 'Bed',
+        render: (v) => <Text fw={600}>{v.bedNumber}</Text>,
+      },
+      {
+        key: 'patient',
+        label: 'Patient',
+        render: (v) => <Text fw={500}>{v.patientName}</Text>,
+      },
+      {
+        key: 'lastVitals',
+        label: 'Last Vitals',
+        render: (v) => <Text>{v.lastVitals ? new Date(v.lastVitals).toLocaleString() : 'Never recorded'}</Text>,
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        render: (v) => (
+          <Badge color={v.vitalsDue ? 'red' : 'green'} size="sm">
+            {v.vitalsDue ? 'Due' : 'OK'}
+          </Badge>
+        ),
+      },
+    ],
+    []
+  );
+
+  const taskColumns: DataTableColumn<TaskItem>[] = useMemo(
+    () => [
+      {
+        key: 'bed',
+        label: 'Bed',
+        render: (t) => <Text fw={600}>{t.bedNumber}</Text>,
+      },
+      {
+        key: 'patient',
+        label: 'Patient',
+        render: (t) => <Text fw={500}>{t.patientName}</Text>,
+      },
+      {
+        key: 'task',
+        label: 'Task',
+        render: (t) => <Text>{t.description}</Text>,
+      },
+      {
+        key: 'priority',
+        label: 'Priority',
+        render: (t) => (
+          <Badge
+            color={
+              t.priority === 'urgent' ? 'red' : t.priority === 'asap' ? 'orange' : 'gray'
+            }
+            size="sm"
+          >
+            {t.priority}
+          </Badge>
+        ),
+      },
+      {
+        key: 'due',
+        label: 'Due',
+        render: (t) => (
+          <Text>{t.dueDate ? new Date(t.dueDate).toLocaleDateString() : '—'}</Text>
+        ),
+      },
+    ],
+    []
   );
 
   if (loading) {
@@ -562,140 +682,74 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
           </Tabs.List>
 
           <Tabs.Panel value="patients" pt="md">
-            <Table striped highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Bed</Table.Th>
-                  <Table.Th>Patient</Table.Th>
-                  <Table.Th>Ward</Table.Th>
-                  <Table.Th>Actions</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {inpatients.map((inpatient) => (
-                  <Table.Tr key={inpatient.id}>
-                    <Table.Td>
-                      <Text fw={600}>{inpatient.bedNumber}</Text>
-                    </Table.Td>
-                    <Table.Td>
-                      {inpatient.patient.name?.[0]
-                        ? formatHumanName(inpatient.patient.name[0])
-                        : 'Unknown'}
-                    </Table.Td>
-                    <Table.Td>{inpatient.ward}</Table.Td>
-                    <Table.Td>
-                      <Group gap="xs">
-                        <Button
-                          size="xs"
-                          variant="light"
-                          leftSection={<IconHeartbeat size={14} />}
-                          onClick={() => handleRecordVitals(inpatient)}
-                        >
-                          Vitals
-                        </Button>
-                        <Button
-                          size="xs"
-                          variant="light"
-                          leftSection={<IconFileText size={14} />}
-                          onClick={() => handleAddNote(inpatient)}
-                        >
-                          Note
-                        </Button>
-                      </Group>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
+            <DataTable
+              data={inpatients}
+              columns={patientColumns}
+              keyExtractor={(item) => item.id}
+              emptyMessage="No patients found."
+              renderRowActions={(item) => (
+                <Group gap="xs">
+                  <Button
+                    size="xs"
+                    variant="light"
+                    leftSection={<IconHeartbeat size={14} />}
+                    onClick={() => handleRecordVitals(item)}
+                  >
+                    Vitals
+                  </Button>
+                  <Button
+                    size="xs"
+                    variant="light"
+                    leftSection={<IconFileText size={14} />}
+                    onClick={() => handleAddNote(item)}
+                  >
+                    Note
+                  </Button>
+                </Group>
+              )}
+              actionsColumnWidth={180}
+            />
           </Tabs.Panel>
 
           <Tabs.Panel value="medications" pt="md">
-            <Table striped highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Patient</Table.Th>
-                  <Table.Th>Medication</Table.Th>
-                  <Table.Th>Dosage</Table.Th>
-                  <Table.Th>Route</Table.Th>
-                  <Table.Th>Due</Table.Th>
-                  <Table.Th>Action</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {medications.map((med) => (
-                  <Table.Tr key={med.id}>
-                    <Table.Td>
-                      {med.patient.name?.[0] ? formatHumanName(med.patient.name[0]) : 'Unknown'}
-                    </Table.Td>
-                    <Table.Td>{med.medicationName}</Table.Td>
-                    <Table.Td>{med.dosage}</Table.Td>
-                    <Table.Td>{med.route}</Table.Td>
-                    <Table.Td>
-                      <Badge color={med.status === 'overdue' ? 'red' : 'blue'} size="sm">
-                        {med.dueTime}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td>
-                      <Button
-                        size="xs"
-                        color="green"
-                        leftSection={<IconCheck size={14} />}
-                        onClick={() => administerMedication(med)}
-                      >
-                        Given
-                      </Button>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
+            <DataTable
+              data={medications}
+              columns={medicationColumns}
+              keyExtractor={(item) => item.id}
+              emptyMessage="No medications due."
+              renderRowActions={(item) => (
+                <Button
+                  size="xs"
+                  color="green"
+                  leftSection={<IconCheck size={14} />}
+                  onClick={() => administerMedication(item)}
+                >
+                  Given
+                </Button>
+              )}
+            />
           </Tabs.Panel>
 
           <Tabs.Panel value="vitals" pt="md">
-            <Table striped highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Bed</Table.Th>
-                  <Table.Th>Patient</Table.Th>
-                  <Table.Th>Last Vitals</Table.Th>
-                  <Table.Th>Status</Table.Th>
-                  <Table.Th>Action</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {vitalsRecords.map((record) => {
-                  const inpatient = inpatients.find((i) => i.patient.id === record.patientId);
-                  return (
-                    <Table.Tr key={record.patientId}>
-                      <Table.Td>{record.bedNumber}</Table.Td>
-                      <Table.Td>{record.patientName}</Table.Td>
-                      <Table.Td>
-                        {record.lastVitals
-                          ? new Date(record.lastVitals).toLocaleString()
-                          : 'Never recorded'}
-                      </Table.Td>
-                      <Table.Td>
-                        <Badge color={record.vitalsDue ? 'red' : 'green'} size="sm">
-                          {record.vitalsDue ? 'Due' : 'OK'}
-                        </Badge>
-                      </Table.Td>
-                      <Table.Td>
-                        {inpatient && (
-                          <Button
-                            size="xs"
-                            variant="light"
-                            leftSection={<IconHeartbeat size={14} />}
-                            onClick={() => handleRecordVitals(inpatient)}
-                          >
-                            Record
-                          </Button>
-                        )}
-                      </Table.Td>
-                    </Table.Tr>
-                  );
-                })}
-              </Table.Tbody>
-            </Table>
+            <DataTable
+              data={vitalsRecords}
+              columns={vitalsColumns}
+              keyExtractor={(item) => item.patientId}
+              emptyMessage="No vitals records."
+              renderRowActions={(item) => {
+                const inpatient = inpatients.find((i) => i.patient.id === item.patientId);
+                return inpatient ? (
+                  <Button
+                    size="xs"
+                    variant="light"
+                    leftSection={<IconHeartbeat size={14} />}
+                    onClick={() => handleRecordVitals(inpatient)}
+                  >
+                    Record
+                  </Button>
+                ) : null;
+              }}
+            />
           </Tabs.Panel>
 
           <Tabs.Panel value="notes" pt="md">
@@ -724,59 +778,26 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
           </Tabs.Panel>
 
           <Tabs.Panel value="tasks" pt="md">
-            <Table striped highlightOnHover>
-              <Table.Thead>
-                <Table.Tr>
-                  <Table.Th>Bed</Table.Th>
-                  <Table.Th>Patient</Table.Th>
-                  <Table.Th>Task</Table.Th>
-                  <Table.Th>Priority</Table.Th>
-                  <Table.Th>Due</Table.Th>
-                  <Table.Th>Action</Table.Th>
-                </Table.Tr>
-              </Table.Thead>
-              <Table.Tbody>
-                {tasks.map((taskItem) => (
-                  <Table.Tr key={taskItem.id}>
-                    <Table.Td>{taskItem.bedNumber}</Table.Td>
-                    <Table.Td>{taskItem.patientName}</Table.Td>
-                    <Table.Td>{taskItem.description}</Table.Td>
-                    <Table.Td>
-                      <Badge
-                        color={
-                          taskItem.priority === 'urgent'
-                            ? 'red'
-                            : taskItem.priority === 'asap'
-                            ? 'orange'
-                            : 'gray'
-                        }
-                        size="sm"
-                      >
-                        {taskItem.priority}
-                      </Badge>
-                    </Table.Td>
-                    <Table.Td>
-                      {taskItem.dueDate ? new Date(taskItem.dueDate).toLocaleDateString() : '—'}
-                    </Table.Td>
-                    <Table.Td>
-                      <Button
-                        size="xs"
-                        color="green"
-                        leftSection={<IconCheck size={14} />}
-                        onClick={() => completeTask(taskItem)}
-                      >
-                        Complete
-                      </Button>
-                    </Table.Td>
-                  </Table.Tr>
-                ))}
-              </Table.Tbody>
-            </Table>
+            <DataTable
+              data={tasks}
+              columns={taskColumns}
+              keyExtractor={(item) => item.id}
+              emptyMessage="No pending tasks."
+              renderRowActions={(item) => (
+                <Button
+                  size="xs"
+                  color="green"
+                  leftSection={<IconCheck size={14} />}
+                  onClick={() => completeTask(item)}
+                >
+                  Complete
+                </Button>
+              )}
+            />
           </Tabs.Panel>
         </Tabs>
       </Card>
 
-      {/* Vitals Modal */}
       <Modal opened={vitalsModalOpened} onClose={closeVitalsModal} title="Record Vital Signs" size="md">
         {selectedPatient && (
           <Stack gap="md">
@@ -832,7 +853,6 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
         )}
       </Modal>
 
-      {/* Note Modal */}
       <Modal opened={noteModalOpened} onClose={closeNoteModal} title="Add Nursing Note" size="md">
         {selectedPatient && (
           <Stack gap="md">

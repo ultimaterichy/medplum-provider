@@ -7,6 +7,7 @@ import { useMedplum } from '@medplum/react';
 import { IconCalendarPlus } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
+import { useDepartments } from '../../hooks/useDepartments';
 import { showErrorNotification } from '../../utils/notifications';
 import { PatientBanner } from '../common/PatientBanner';
 import { PatientSearch } from '../common/PatientSearch';
@@ -18,11 +19,6 @@ export interface AppointmentBookingProps {
   readonly onSuccess?: (appointment: Appointment) => void;
   /** Callback when booking is cancelled */
   readonly onCancel?: () => void;
-}
-
-interface DepartmentOption {
-  value: string;
-  label: string;
 }
 
 interface DoctorOption {
@@ -37,15 +33,6 @@ interface SlotOption {
   slot: Slot;
 }
 
-const DEPARTMENTS: DepartmentOption[] = [
-  { value: 'general', label: 'General Practice' },
-  { value: 'cardiology', label: 'Cardiology' },
-  { value: 'pediatrics', label: 'Pediatrics' },
-  { value: 'surgery', label: 'Surgery' },
-  { value: 'obgyn', label: 'Obstetrics & Gynecology' },
-  { value: 'emergency', label: 'Emergency' },
-];
-
 const APPOINTMENT_TYPES = [
   { value: 'routine', label: 'Routine Visit' },
   { value: 'followup', label: 'Follow-up' },
@@ -57,6 +44,7 @@ export function AppointmentBooking(props: AppointmentBookingProps): JSX.Element 
   const { patient: initialPatient, onSuccess, onCancel } = props;
 
   const medplum = useMedplum();
+  const { departments, loading: departmentsLoading } = useDepartments();
   const [loading, setLoading] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState<Patient | undefined>(initialPatient);
   const [department, setDepartment] = useState<string>('');
@@ -289,7 +277,10 @@ export function AppointmentBooking(props: AppointmentBookingProps): JSX.Element 
             <Group grow>
               <NativeSelect
                 label="Department"
-                data={[{ value: '', label: 'Select department' }, ...DEPARTMENTS]}
+                data={[
+                  { value: '', label: departmentsLoading ? 'Loading...' : 'Select department' },
+                  ...departments.map((d) => ({ value: d.value, label: d.label })),
+                ]}
                 value={department}
                 onChange={(e) => setDepartment(e.target.value)}
                 required

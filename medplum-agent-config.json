@@ -1,0 +1,223 @@
+{
+  "$schema": "https://medplum.com/schemas/agent-config.json",
+  "name": "Nigeria EMR Agent",
+  "description": "On-premise agent for device integration (DICOM, HL7, Lab devices)",
+  "version": "1.0.0",
+  
+  "dicom": {
+    "enabled": true,
+    "description": "DICOM integration for PACS/Modality connectivity",
+    "aetitle": "NIGERIAEMR",
+    "port": 4242,
+    "storagePath": "./dicom-storage",
+    "associations": [
+      {
+        "name": "PACS",
+        "description": "Primary PACS server",
+        "aetitle": "PACS",
+        "host": "${PACS_HOST}",
+        "port": 11112,
+        "role": "SCU"
+      },
+      {
+        "name": "CT_SCANNER",
+        "description": "CT Scanner modality",
+        "aetitle": "CT_SCANNER",
+        "host": "${CT_SCANNER_HOST}",
+        "port": 104,
+        "role": "SCP"
+      },
+      {
+        "name": "XRAY_UNIT",
+        "description": "X-Ray unit",
+        "aetitle": "XRAY",
+        "host": "${XRAY_HOST}",
+        "port": 104,
+        "role": "SCP"
+      },
+      {
+        "name": "ULTRASOUND",
+        "description": "Ultrasound machine",
+        "aetitle": "US_UNIT",
+        "host": "${ULTRASOUND_HOST}",
+        "port": 104,
+        "role": "SCP"
+      }
+    ],
+    "dicomweb": {
+      "enabled": true,
+      "baseUrl": "${DICOMWEB_BASE_URL}",
+      "wadoPrefix": "/wado",
+      "qidoPrefix": "/dicom-web",
+      "stowPrefix": "/dicom-web"
+    },
+    "storageCommitment": true,
+    "queryRetrieve": true,
+    "transferSyntaxes": [
+      "1.2.840.10008.1.2",
+      "1.2.840.10008.1.2.1",
+      "1.2.840.10008.1.2.2",
+      "1.2.840.10008.1.2.4.50",
+      "1.2.840.10008.1.2.4.51",
+      "1.2.840.10008.1.2.4.70",
+      "1.2.840.10008.1.2.4.90",
+      "1.2.840.10008.1.2.4.91"
+    ]
+  },
+
+  "hl7": {
+    "enabled": true,
+    "description": "HL7 v2.x integration for ADT, ORM, ORU messages",
+    "port": 2575,
+    "encoding": "UTF-8",
+    "acknowledgeMode": "AL",
+    "connections": [
+      {
+        "name": "HIS",
+        "description": "Hospital Information System",
+        "host": "${HIS_HOST}",
+        "port": 2575,
+        "direction": "bidirectional",
+        "messageTypes": ["ADT", "ORM", "ORU", "SIU"]
+      },
+      {
+        "name": "LAB_ANALYZER",
+        "description": "Laboratory Analyzer Interface",
+        "host": "${LAB_ANALYZER_HOST}",
+        "port": 5000,
+        "direction": "inbound",
+        "messageTypes": ["ORU"]
+      },
+      {
+        "name": "BILLING",
+        "description": "Billing System",
+        "host": "${BILLING_HOST}",
+        "port": 2576,
+        "direction": "outbound",
+        "messageTypes": ["DFT", "BAR"]
+      }
+    ],
+    "messageHandling": {
+      "ADT_A01": {
+        "action": "create",
+        "resourceType": "Encounter",
+        "mapping": "adt-admit"
+      },
+      "ADT_A03": {
+        "action": "update",
+        "resourceType": "Encounter",
+        "mapping": "adt-discharge"
+      },
+      "ORM_O01": {
+        "action": "create",
+        "resourceType": "ServiceRequest",
+        "mapping": "orm-order"
+      },
+      "ORU_R01": {
+        "action": "create",
+        "resourceType": "DiagnosticReport",
+        "mapping": "oru-result"
+      },
+      "SIU_S12": {
+        "action": "create",
+        "resourceType": "Appointment",
+        "mapping": "siu-schedule"
+      }
+    }
+  },
+
+  "astm": {
+    "enabled": true,
+    "description": "ASTM/LIS2-A2 integration for laboratory instruments",
+    "port": 5001,
+    "connections": [
+      {
+        "name": "HEMATOLOGY_ANALYZER",
+        "description": "Hematology Analyzer (CBC)",
+        "host": "${HEMATOLOGY_HOST}",
+        "port": 5001,
+        "protocol": "LIS2-A2",
+        "baudRate": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "stopBits": 1
+      },
+      {
+        "name": "CHEMISTRY_ANALYZER",
+        "description": "Chemistry Analyzer (LFT, RFT, etc.)",
+        "host": "${CHEMISTRY_HOST}",
+        "port": 5002,
+        "protocol": "LIS2-A2",
+        "baudRate": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "stopBits": 1
+      },
+      {
+        "name": "URINALYSIS",
+        "description": "Urinalysis Analyzer",
+        "host": "${URINALYSIS_HOST}",
+        "port": 5003,
+        "protocol": "LIS2-A2",
+        "baudRate": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "stopBits": 1
+      },
+      {
+        "name": "COAGULATION",
+        "description": "Coagulation Analyzer",
+        "host": "${COAGULATION_HOST}",
+        "port": 5004,
+        "protocol": "ASTM-1394",
+        "baudRate": 9600,
+        "dataBits": 8,
+        "parity": "none",
+        "stopBits": 1
+      }
+    ],
+    "resultMapping": {
+      "WBC": { "loincCode": "26464-8", "unit": "/uL" },
+      "RBC": { "loincCode": "26453-1", "unit": "x10^12/L" },
+      "HGB": { "loincCode": "718-7", "unit": "g/dL" },
+      "HCT": { "loincCode": "20570-8", "unit": "%" },
+      "PLT": { "loincCode": "777-3", "unit": "/uL" },
+      "MCV": { "loincCode": "787-2", "unit": "fL" },
+      "MCH": { "loincCode": "785-6", "unit": "pg" },
+      "MCHC": { "loincCode": "786-4", "unit": "g/dL" },
+      "GLU": { "loincCode": "2339-0", "unit": "mg/dL" },
+      "BUN": { "loincCode": "6299-2", "unit": "mg/dL" },
+      "CREA": { "loincCode": "2160-0", "unit": "mg/dL" },
+      "NA": { "loincCode": "2951-2", "unit": "mmol/L" },
+      "K": { "loincCode": "2823-3", "unit": "mmol/L" },
+      "CL": { "loincCode": "2075-0", "unit": "mmol/L" },
+      "AST": { "loincCode": "1920-8", "unit": "U/L" },
+      "ALT": { "loincCode": "1742-6", "unit": "U/L" },
+      "ALP": { "loincCode": "6768-6", "unit": "U/L" },
+      "TBIL": { "loincCode": "1975-2", "unit": "mg/dL" },
+      "TP": { "loincCode": "2885-2", "unit": "g/dL" },
+      "ALB": { "loincCode": "1751-7", "unit": "g/dL" }
+    }
+  },
+
+  "medplum": {
+    "baseUrl": "${MEDPLUM_BASE_URL}",
+    "clientId": "${MEDPLUM_CLIENT_ID}",
+    "clientSecret": "${MEDPLUM_CLIENT_SECRET}",
+    "projectId": "${MEDPLUM_PROJECT_ID}"
+  },
+
+  "logging": {
+    "level": "info",
+    "file": "./logs/agent.log",
+    "maxSize": "10MB",
+    "maxFiles": 5
+  },
+
+  "security": {
+    "tlsEnabled": true,
+    "certPath": "./certs/agent.crt",
+    "keyPath": "./certs/agent.key",
+    "caPath": "./certs/ca.crt"
+  }
+}

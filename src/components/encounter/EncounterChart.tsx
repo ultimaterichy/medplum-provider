@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright Orangebot, Inc. and Medplum contributors
 // SPDX-License-Identifier: Apache-2.0
-import { Box, Card, Stack, Textarea, Title } from '@mantine/core';
+import { Box, Button, Card, Group, Stack, Text, Textarea, Title } from '@mantine/core';
 import { createReference, getReferenceString } from '@medplum/core';
 import type {
   ClinicalImpression,
@@ -12,6 +12,7 @@ import type {
   Task,
 } from '@medplum/fhirtypes';
 import { Loading, useMedplum, useResource } from '@medplum/react';
+import { IconNotes, IconStethoscope } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { SAVE_TIMEOUT_MS } from '../../config/constants';
@@ -20,10 +21,11 @@ import { useDebouncedUpdateResource } from '../../hooks/useDebouncedUpdateResour
 import { ChartNoteStatus } from '../../types/encounter';
 import { updateEncounterStatus } from '../../utils/encounter';
 import { showErrorNotification } from '../../utils/notifications';
-import { EncounterHeader } from './EncounterHeader';
-import { SignAddendum } from './SignAddendum';
+import { ConsultationForm } from '../clinical/ConsultationForm';
 import { TaskPanel } from '../tasks/encounter/TaskPanel';
 import { BillingTab } from './BillingTab';
+import { EncounterHeader } from './EncounterHeader';
+import { SignAddendum } from './SignAddendum';
 
 const FHIR_ACT_REASON_SYSTEM = 'http://terminology.hl7.org/CodeSystem/v3-ActReason';
 const FHIR_PROVENANCE_PARTICIPANT_TYPE_SYSTEM = 'http://terminology.hl7.org/CodeSystem/provenance-participant-type';
@@ -49,6 +51,7 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
   const patientResource = useResource(patientReference);
 
   const [activeTab, setActiveTab] = useState<string>('notes');
+  const [useNewConsultationForm, setUseNewConsultationForm] = useState(false);
   const {
     encounter,
     claim,
@@ -62,12 +65,20 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
     setPractitioner,
     setTasks,
     setChargeItems,
+    setClinicalImpression,
   } = useEncounterChart(encounterProp, patientReference);
 
   const [chartNote, setChartNote] = useState<string | undefined>(clinicalImpression?.note?.[0]?.text);
   const debouncedUpdateResource = useDebouncedUpdateResource(medplum, SAVE_TIMEOUT_MS);
   const [provenances, setProvenances] = useState<Provenance[]>([]);
   const [chartNoteStatus, setChartNoteStatus] = useState<ChartNoteStatus>(ChartNoteStatus.Unsigned);
+
+  // Update chart note when clinical impression changes
+  useEffect(() => {
+    if (clinicalImpression?.note?.[0]?.text) {
+      setChartNote(clinicalImpression.note[0].text);
+    }
+  }, [clinicalImpression]);
 
   useEffect(() => {
     if (!encounter) {
@@ -116,6 +127,27 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
     setActiveTab(tab);
   };
 
+  // Create a new ClinicalImpression for the encounter
+  const handleCreateClinicalImpression = useCallback(async () => {
+    if (!encounter || !patientResource) {
+      return;
+    }
+
+    try {
+      const newClinicalImpression = await medplum.createResource<ClinicalImpression>({
+        resourceType: 'ClinicalImpression',
+        status: 'in-progress',
+        subject: createReference(patientResource),
+        encounter: createReference(encounter),
+        date: new Date().toISOString(),
+        assessor: practitioner ? createReference(practitioner) : undefined,
+      });
+      setClinicalImpression(newClinicalImpression);
+    } catch (err) {
+      showErrorNotification(err);
+    }
+  }, [encounter, patientResource, practitioner, medplum, setClinicalImpression]);
+
   const handleChartNoteChange = async (e: React.ChangeEvent<HTMLTextAreaElement>): Promise<void> => {
     setChartNote(e.target.value);
 
@@ -140,7 +172,7 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
     }
   };
 
-  const handleSign = async (practitioner: Reference<Practitioner>, lock: boolean): Promise<void> => {
+  const handleSign = async (practitionerRef: Reference<Practitioner>, lock: boolean): Promise<void> => {
     if (!encounter) {
       return;
     }
@@ -191,7 +223,7 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
               },
             ],
           },
-          who: practitioner,
+          who: practitionerRef,
         },
       ],
       signature: [
@@ -204,7 +236,7 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
             },
           ],
           when: new Date().toISOString(),
-          who: practitioner,
+          who: practitionerRef,
         },
       ],
     });
@@ -218,9 +250,17 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
     }
   };
 
+  const handleConsultationSuccess = useCallback(() => {
+    // Optionally refresh the encounter data
+    setUseNewConsultationForm(false);
+  }, []);
+
   if (!patientResource || !encounter) {
     return <Loading />;
   }
+
+  // Render the new consultation form if selected or if there's no clinical impression
+  const showNewConsultationForm = useNewConsultationForm || (!clinicalImpression && tasks.length === 0);
 
   return (
     <>
@@ -238,28 +278,75 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
             <Stack gap="md">
               <SignAddendum encounter={encounter} provenances={provenances} chartNoteStatus={chartNoteStatus} />
 
-              {clinicalImpression && (
-                <Card withBorder shadow="sm" mt="md">
-                  <Title>Fill chart note</Title>
-                  <Textarea
-                    defaultValue={clinicalImpression.note?.[0]?.text}
-                    value={chartNote}
-                    onChange={handleChartNoteChange}
-                    autosize
-                    minRows={4}
-                    maxRows={8}
-                    disabled={chartNoteStatus === ChartNoteStatus.SignedAndLocked}
-                  />
-                </Card>
+              {/* Show option to switch between forms */}
+              {!showNewConsultationForm && (
+                <Group justify="flex-end">
+                  <Button
+                    variant="subtle"
+                    size="xs"
+                    leftSection={<IconStethoscope size={14} />}
+                    onClick={() => setUseNewConsultationForm(true)}
+                  >
+                    Use Enhanced Consultation Form
+                  </Button>
+                </Group>
               )}
-              {tasks.map((task: Task) => (
-                <TaskPanel
-                  key={task.id}
-                  task={task}
-                  onUpdateTask={updateTaskList}
-                  enabled={chartNoteStatus !== ChartNoteStatus.SignedAndLocked}
+
+              {showNewConsultationForm ? (
+                /* New enhanced consultation form */
+                <ConsultationForm
+                  encounter={encounter}
+                  patient={patientResource}
+                  onSuccess={handleConsultationSuccess}
+                  onCancel={clinicalImpression || tasks.length > 0 ? () => setUseNewConsultationForm(false) : undefined}
                 />
-              ))}
+              ) : (
+                /* Existing clinical impression form */
+                <>
+                  {clinicalImpression ? (
+                    <Card withBorder shadow="sm" mt="md">
+                      <Title order={4} mb="md">
+                        Chart Note
+                      </Title>
+                      <Textarea
+                        defaultValue={clinicalImpression.note?.[0]?.text}
+                        value={chartNote}
+                        onChange={handleChartNoteChange}
+                        autosize
+                        minRows={4}
+                        maxRows={8}
+                        disabled={chartNoteStatus === ChartNoteStatus.SignedAndLocked}
+                        placeholder="Enter clinical notes..."
+                      />
+                    </Card>
+                  ) : (
+                    <Card withBorder shadow="sm" mt="md" p="xl">
+                      <Stack align="center" gap="md">
+                        <IconNotes size={48} color="var(--mantine-color-gray-5)" />
+                        <Text c="dimmed" ta="center">
+                          No clinical notes have been started for this encounter.
+                        </Text>
+                        <Group>
+                          <Button variant="light" onClick={handleCreateClinicalImpression}>
+                            Start Simple Note
+                          </Button>
+                          <Button onClick={() => setUseNewConsultationForm(true)}>
+                            Start Full Consultation
+                          </Button>
+                        </Group>
+                      </Stack>
+                    </Card>
+                  )}
+                  {tasks.map((task: Task) => (
+                    <TaskPanel
+                      key={task.id}
+                      task={task}
+                      onUpdateTask={updateTaskList}
+                      enabled={chartNoteStatus !== ChartNoteStatus.SignedAndLocked}
+                    />
+                  ))}
+                </>
+              )}
             </Stack>
           )}
           {activeTab === 'details' && (

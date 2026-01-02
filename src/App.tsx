@@ -15,9 +15,15 @@ import {
   IconBuildingHospital,
   IconCalendarMonth,
   IconClipboardCheck,
+  IconCurrencyNaira,
+  IconFlask,
   IconMail,
   IconPencil,
+  IconPill,
   IconPuzzle,
+  IconRadar2,
+  IconSettings,
+  IconUserCog,
   IconStethoscope,
   IconTransformPoint,
   IconUrgent,
@@ -56,10 +62,16 @@ import { SearchPage } from './pages/SearchPage';
 import { SignInPage } from './pages/SignInPage';
 import { SpacesPage } from './pages/spaces/SpacesPage';
 import { DoctorDashboard } from './components/clinical/DoctorDashboard';
+import { AdminPage } from './pages/admin/AdminPage';
 import { EmergencyPage } from './pages/emergency/EmergencyPage';
 import { InpatientPage } from './pages/inpatient/InpatientPage';
+import { LaboratoryPage } from './pages/laboratory/LaboratoryPage';
+import { PharmacyPage } from './pages/pharmacy/PharmacyPage';
+import { RadiologyPage } from './pages/radiology/RadiologyPage';
 import { ReceptionPage } from './pages/reception/ReceptionPage';
 import { TasksPage } from './pages/tasks/TasksPage';
+import { BillingPage } from './pages/billing/BillingPage';
+import { SettingsPage } from './pages/settings/SettingsPage';
 
 export function App(): JSX.Element | null {
   const medplum = useMedplum();
@@ -120,6 +132,11 @@ export function App(): JSX.Element | null {
                   { icon: <IconBuildingHospital />, label: 'Inpatient', href: '/inpatient' },
                   { icon: <IconUserPlus />, label: 'Reception', href: '/reception' },
                   { icon: <IconUrgent />, label: 'Emergency', href: '/emergency' },
+                  { icon: <IconFlask />, label: 'Laboratory', href: '/laboratory' },
+                  { icon: <IconPill />, label: 'Pharmacy', href: '/pharmacy' },
+                  { icon: <IconRadar2 />, label: 'Radiology', href: '/radiology' },
+                  { icon: <IconCurrencyNaira />, label: 'Billing', href: '/billing' },
+                  { icon: <IconSettings />, label: 'Admin', href: '/admin' },
                 ],
               },
               {
@@ -127,6 +144,7 @@ export function App(): JSX.Element | null {
                 links: [
                   { icon: <IconPencil />, label: 'New Patient', href: '/Patient/new' },
                   { icon: <IconTransformPoint />, label: 'Integrations', href: '/integrations' },
+                  { icon: <IconUserCog />, label: 'Settings', href: '/settings' },
                   ...(hasDoseSpot
                     ? [{ icon: <DoseSpotIcon />, label: 'DoseSpot', href: '/integrations/dosespot' }]
                     : []),
@@ -199,6 +217,9 @@ export function App(): JSX.Element | null {
               </Route>
               <Route path="Task" element={<TasksPage />} />
               <Route path="Task/:taskId" element={<TasksPage />} />
+              <Route path="Encounter/:encounterId/chart" element={<EncounterChartPage />}>
+                <Route path="Task/:taskId" element={<TaskDetailsModal />} />
+              </Route>
               <Route path="/onboarding" element={<Navigate to="/Patient/new" replace />} />
               <Route path="/schedule" element={<SchedulePage />} />
               <Route path="/signin" element={<SignInPage />} />
@@ -208,6 +229,12 @@ export function App(): JSX.Element | null {
               <Route path="/inpatient" element={<InpatientPage />} />
               <Route path="/reception" element={<ReceptionPage />} />
               <Route path="/emergency" element={<EmergencyPage />} />
+              <Route path="/laboratory" element={<LaboratoryPage />} />
+              <Route path="/pharmacy" element={<PharmacyPage />} />
+              <Route path="/radiology" element={<RadiologyPage />} />
+              <Route path="/billing" element={<BillingPage />} />
+              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
               <Route path="/:resourceType" element={<SearchPage />} />
               <Route path="/:resourceType/new" element={<ResourceCreatePage />} />
               <Route path="/:resourceType/:id" element={<ResourcePage />}>
