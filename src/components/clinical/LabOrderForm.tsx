@@ -17,7 +17,7 @@ import {
   Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { createReference } from '@medplum/core';
+import { createReference, getReferenceString } from '@medplum/core';
 import type { ActivityDefinition, Encounter, Patient, Practitioner, ServiceRequest } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import { IconCheck, IconFlask, IconSearch, IconTrash } from '@tabler/icons-react';
@@ -154,9 +154,20 @@ export function LabOrderForm(props: LabOrderFormProps): JSX.Element {
           status: 'revoked',
         });
         setExistingOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+
+        const orderRef = getReferenceString(order);
+        const linkedCharges = await medplum.searchResources('ChargeItem', { _count: '100' });
+        const chargeToCancel = linkedCharges.find(
+          (c) => c.supportingInformation?.some((s) => s.reference === orderRef) && c.status === 'billable'
+        );
+
+        if (chargeToCancel) {
+          await medplum.updateResource({ ...chargeToCancel, status: 'not-billable' });
+        }
+
         notifications.show({
           title: 'Lab Order Cancelled',
-          message: 'The lab order has been cancelled',
+          message: 'The lab order and its charge have been cancelled',
           color: 'orange',
         });
       } catch (error) {

@@ -34,11 +34,14 @@ import { showErrorNotification } from '../../utils/notifications';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
 
+export type PaymentStatus = 'unpaid' | 'invoiced' | 'paid' | 'no-charge';
+
 export interface PrescriptionWithDetails {
   prescription: MedicationRequest;
   patient?: Patient;
   prescriber?: Practitioner;
   dispense?: MedicationDispense;
+  paymentStatus: PaymentStatus;
 }
 
 export interface PrescriptionQueueProps {
@@ -57,6 +60,13 @@ const PRIORITY_COLORS: Record<string, string> = {
   urgent: 'orange',
   routine: 'blue',
   asap: 'yellow',
+};
+
+const PAYMENT_STATUS_CONFIG: Record<PaymentStatus, { label: string; color: string }> = {
+  paid: { label: 'Paid', color: 'green' },
+  invoiced: { label: 'Invoiced', color: 'yellow' },
+  unpaid: { label: 'Unpaid', color: 'red' },
+  'no-charge': { label: 'No Charge', color: 'gray' },
 };
 
 export function PrescriptionQueue(props: PrescriptionQueueProps): JSX.Element {
@@ -112,6 +122,31 @@ export function PrescriptionQueue(props: PrescriptionQueueProps): JSX.Element {
           title: 'Prescription On Hold',
           message: 'Prescription has been placed on hold',
           color: 'yellow',
+        });
+
+        onUpdate?.();
+      } catch (error) {
+        showErrorNotification(error);
+      } finally {
+        setProcessingId(null);
+      }
+    },
+    [medplum, onUpdate]
+  );
+
+  const handleResumePrescription = useCallback(
+    async (prescription: PrescriptionWithDetails) => {
+      setProcessingId(prescription.prescription.id!);
+      try {
+        await medplum.updateResource({
+          ...prescription.prescription,
+          status: 'active',
+        });
+
+        notifications.show({
+          title: 'Prescription Resumed',
+          message: 'Prescription is now active again',
+          color: 'green',
         });
 
         onUpdate?.();
@@ -209,6 +244,36 @@ export function PrescriptionQueue(props: PrescriptionQueueProps): JSX.Element {
           </Group>
         ),
       },
+      {
+        key: 'payment',
+        label: 'Payment',
+        render: (item) => {
+          const config = PAYMENT_STATUS_CONFIG[item.paymentStatus];
+          return (
+            <Badge size="sm" color={config.color} variant="light">
+              {config.label}
+            </Badge>
+          );
+        },
+      },
+      {
+        key: 'status',
+        label: 'Status',
+        render: (item) => {
+          if (item.prescription.status === 'on-hold') {
+            return (
+              <Badge size="sm" color="red" variant="filled">
+                ON HOLD
+              </Badge>
+            );
+          }
+          return (
+            <Badge size="sm" color="blue" variant="light">
+              Active
+            </Badge>
+          );
+        },
+      },
     ],
     [getWaitTime]
   );
@@ -255,44 +320,70 @@ export function PrescriptionQueue(props: PrescriptionQueueProps): JSX.Element {
         onRefresh={onUpdate}
         emptyMessage="No prescriptions in queue"
         actionsColumnWidth={150}
-        renderRowActions={(item) => (
-          <Group gap="xs">
-            <Tooltip label="Dispense">
-              <Button
-                size="xs"
-                variant="filled"
-                color="green"
-                leftSection={<IconPlayerPlay size={14} />}
-                onClick={() => onSelect?.(item)}
-                loading={processingId === item.prescription.id}
-              >
-                Process
-              </Button>
-            </Tooltip>
-            <Menu position="bottom-end">
-              <Menu.Target>
-                <ActionIcon variant="subtle">
-                  <IconDotsVertical size={16} />
-                </ActionIcon>
-              </Menu.Target>
-              <Menu.Dropdown>
-                <Menu.Item
-                  leftSection={<IconMessage size={14} />}
-                  onClick={() => handleQueryPrescriber(item)}
-                >
-                  Query Prescriber
-                </Menu.Item>
-                <Menu.Item
-                  leftSection={<IconX size={14} />}
-                  color="yellow"
-                  onClick={() => handleHoldPrescription(item)}
-                >
-                  Place On Hold
-                </Menu.Item>
-              </Menu.Dropdown>
-            </Menu>
-          </Group>
-        )}
+        renderRowActions={(item) => {
+          const isPaid = item.paymentStatus === 'paid' || item.paymentStatus === 'no-charge';
+          const isOnHold = item.prescription.status === 'on-hold';
+          const canProcess = isPaid && !isOnHold;
+          const disabledReason = isOnHold
+            ? 'On Hold - resume first'
+            : `${PAYMENT_STATUS_CONFIG[item.paymentStatus].label}`;
+          return (
+            <Group gap="xs">
+              {canProcess ? (
+                <Tooltip label="Dispense medication">
+                  <Button
+                    size="xs"
+                    variant="filled"
+                    color="green"
+                    leftSection={<IconPlayerPlay size={14} />}
+                    onClick={() => onSelect?.(item)}
+                    loading={processingId === item.prescription.id}
+                  >
+                    Process
+                  </Button>
+                </Tooltip>
+              ) : (
+                <Tooltip label={`Cannot process - ${disabledReason}`}>
+                  <Button size="xs" variant="light" color="gray" disabled leftSection={<IconPlayerPlay size={14} />}>
+                    Process
+                  </Button>
+                </Tooltip>
+              )}
+              <Menu position="bottom-end">
+                <Menu.Target>
+                  <ActionIcon variant="subtle">
+                    <IconDotsVertical size={16} />
+                  </ActionIcon>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item
+                    leftSection={<IconMessage size={14} />}
+                    onClick={() => handleQueryPrescriber(item)}
+                  >
+                    Query Prescriber
+                  </Menu.Item>
+                  {item.prescription.status === 'on-hold' ? (
+                    <Menu.Item
+                      leftSection={<IconPlayerPlay size={14} />}
+                      color="green"
+                      onClick={() => handleResumePrescription(item)}
+                    >
+                      Resume
+                    </Menu.Item>
+                  ) : (
+                    <Menu.Item
+                      leftSection={<IconX size={14} />}
+                      color="yellow"
+                      onClick={() => handleHoldPrescription(item)}
+                    >
+                      Place On Hold
+                    </Menu.Item>
+                  )}
+                </Menu.Dropdown>
+              </Menu>
+            </Group>
+          );
+        }}
       />
     </Stack>
   );

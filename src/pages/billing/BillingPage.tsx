@@ -7,7 +7,7 @@ import { BillingDashboard } from '../../components/billing';
 
 export function BillingPage(): JSX.Element {
   return (
-    <Container size="xl" py="md">
+    <Container fluid py="md">
       <BillingDashboard />
     </Container>
   );

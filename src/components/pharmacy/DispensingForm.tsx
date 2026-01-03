@@ -8,7 +8,6 @@ import {
   Checkbox,
   Divider,
   Group,
-  NativeSelect,
   NumberInput,
   Stack,
   Text,
@@ -47,14 +46,6 @@ export interface DispensingFormProps {
   readonly onCancel?: () => void;
 }
 
-const PAYMENT_METHODS = [
-  { value: 'cash', label: 'Cash' },
-  { value: 'pos', label: 'POS/Card' },
-  { value: 'transfer', label: 'Bank Transfer' },
-  { value: 'insurance', label: 'Insurance' },
-  { value: 'pending', label: 'Payment Pending' },
-];
-
 export function DispensingForm(props: DispensingFormProps): JSX.Element {
   const { prescription, onSuccess, onCancel } = props;
   const medplum = useMedplum();
@@ -63,19 +54,14 @@ export function DispensingForm(props: DispensingFormProps): JSX.Element {
   const [quantityToDispense, setQuantityToDispense] = useState<number>(
     prescription.prescription.dispenseRequest?.quantity?.value || 0
   );
+  const [unit, setUnit] = useState(prescription.prescription.dispenseRequest?.quantity?.unit || 'units');
   const [batchNumber, setBatchNumber] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
   const [patientInstructions, setPatientInstructions] = useState(
     prescription.prescription.dosageInstruction?.[0]?.patientInstruction || ''
   );
-  const [paymentMethod, setPaymentMethod] = useState('cash');
-  const [amountPaid, setAmountPaid] = useState<number | ''>('');
   const [counselingProvided, setCounselingProvided] = useState(false);
   const [notes, setNotes] = useState('');
-
-  // Calculate estimated cost (in real app, would come from inventory)
-  const unitPrice = 500; // Placeholder
-  const totalCost = quantityToDispense * unitPrice;
 
   const handleDispense = useCallback(async () => {
     if (quantityToDispense <= 0) {
@@ -109,20 +95,15 @@ export function DispensingForm(props: DispensingFormProps): JSX.Element {
         authorizingPrescription: [createReference(prescription.prescription)],
         quantity: {
           value: quantityToDispense,
-          unit: prescription.prescription.dispenseRequest?.quantity?.unit || 'unit',
+          unit: unit,
         },
         whenPrepared: now,
         whenHandedOver: now,
         dosageInstruction: prescription.prescription.dosageInstruction,
         note: notes ? [{ text: notes }] : undefined,
         extension: [
-          { url: FHIR_EXTENSIONS.BATCH_NUMBER, valueString: batchNumber },
-          { url: FHIR_EXTENSIONS.EXPIRY_DATE, valueDate: expiryDate },
-          { url: FHIR_EXTENSIONS.PAYMENT_METHOD, valueString: paymentMethod },
-          {
-            url: FHIR_EXTENSIONS.AMOUNT_PAID,
-            valueMoney: { value: typeof amountPaid === 'number' ? amountPaid : 0, currency: 'NGN' },
-          },
+          ...(batchNumber ? [{ url: FHIR_EXTENSIONS.BATCH_NUMBER, valueString: batchNumber }] : []),
+          ...(expiryDate ? [{ url: FHIR_EXTENSIONS.EXPIRY_DATE, valueDate: expiryDate }] : []),
           { url: FHIR_EXTENSIONS.COUNSELING_PROVIDED, valueBoolean: counselingProvided },
         ],
       };
@@ -137,7 +118,7 @@ export function DispensingForm(props: DispensingFormProps): JSX.Element {
 
       notifications.show({
         title: 'Medication Dispensed',
-        message: `${quantityToDispense} ${prescription.prescription.dispenseRequest?.quantity?.unit || 'units'} dispensed successfully`,
+        message: `${quantityToDispense} ${unit} dispensed successfully`,
         color: 'green',
         icon: <IconCheck size={16} />,
       });
@@ -148,28 +129,159 @@ export function DispensingForm(props: DispensingFormProps): JSX.Element {
     } finally {
       setSaving(false);
     }
-  }, [
-    prescription,
-    quantityToDispense,
-    batchNumber,
-    expiryDate,
-    patientInstructions,
-    paymentMethod,
-    amountPaid,
-    counselingProvided,
-    notes,
-    medplum,
-    onSuccess,
-  ]);
+  }, [prescription, quantityToDispense, unit, batchNumber, expiryDate, patientInstructions, counselingProvided, notes, medplum, onSuccess]);
 
   const handlePrintLabel = useCallback(() => {
-    notifications.show({
-      title: 'Printing Label',
-      message: 'Medication label sent to printer',
-      color: 'blue',
-      icon: <IconPrinter size={16} />,
+    const patientName = prescription.patient?.name?.[0]
+      ? formatHumanName(prescription.patient.name[0])
+      : 'Unknown Patient';
+    const mrn =
+      prescription.patient?.identifier?.find((i) => i.system?.includes('mrn'))?.value ||
+      prescription.patient?.id?.slice(0, 8) ||
+      '';
+    const medicationName = getMedicationName(prescription.prescription);
+    const medicationDetails = getMedicationDetails(prescription.prescription);
+    const instructions = patientInstructions || prescription.prescription.dosageInstruction?.[0]?.text || '';
+    const prescriber = prescription.prescriber?.name?.[0]
+      ? formatHumanName(prescription.prescriber.name[0])
+      : '';
+    const today = new Date().toLocaleDateString('en-NG', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
     });
-  }, []);
+
+    const labelHtml = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Medication Label - ${patientName}</title>
+        <style>
+          @page {
+            size: 4in 2in;
+            margin: 0;
+          }
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          }
+          body {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            padding: 8px;
+            width: 4in;
+            height: 2in;
+          }
+          .label-container {
+            border: 2px solid #000;
+            padding: 6px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+          }
+          .header {
+            text-align: center;
+            border-bottom: 1px solid #000;
+            padding-bottom: 4px;
+            margin-bottom: 4px;
+          }
+          .pharmacy-name {
+            font-weight: bold;
+            font-size: 12px;
+          }
+          .patient-row {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px dashed #ccc;
+            padding: 3px 0;
+          }
+          .medication-name {
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            padding: 6px 0;
+            background: #f0f0f0;
+            margin: 4px 0;
+          }
+          .dosage {
+            text-align: center;
+            font-size: 12px;
+            padding: 4px 0;
+          }
+          .instructions {
+            flex: 1;
+            padding: 4px;
+            font-size: 10px;
+            border: 1px solid #ddd;
+            margin: 4px 0;
+            background: #fff;
+          }
+          .footer {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            border-top: 1px solid #000;
+            padding-top: 4px;
+            margin-top: auto;
+          }
+          .warning {
+            text-align: center;
+            font-size: 8px;
+            font-style: italic;
+            color: #666;
+          }
+          @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="label-container">
+          <div class="header">
+            <div class="pharmacy-name">PHARMACY</div>
+          </div>
+          
+          <div class="patient-row">
+            <span><strong>Patient:</strong> ${patientName}</span>
+            <span><strong>MRN:</strong> ${mrn}</span>
+          </div>
+          
+          <div class="medication-name">${medicationName}</div>
+          
+          <div class="dosage">${medicationDetails}</div>
+          
+          <div class="instructions">
+            <strong>Directions:</strong> ${instructions || 'As directed by physician'}
+          </div>
+          
+          <div class="patient-row">
+            <span><strong>Qty:</strong> ${quantityToDispense} ${unit}</span>
+            ${batchNumber ? `<span><strong>Lot:</strong> ${batchNumber}</span>` : ''}
+            ${expiryDate ? `<span><strong>Exp:</strong> ${expiryDate}</span>` : ''}
+          </div>
+          
+          <div class="footer">
+            <span>Date: ${today}</span>
+            ${prescriber ? `<span>Prescriber: ${prescriber}</span>` : ''}
+          </div>
+          
+          <div class="warning">Keep out of reach of children. For external/internal use only as directed.</div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const printWindow = window.open('', '_blank', 'width=500,height=300');
+    if (printWindow) {
+      printWindow.document.write(labelHtml);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+      }, 250);
+    }
+  }, [prescription, patientInstructions, quantityToDispense, unit, batchNumber, expiryDate]);
 
   return (
     <Card shadow="sm" padding="lg" radius="md" withBorder>
@@ -249,8 +361,9 @@ export function DispensingForm(props: DispensingFormProps): JSX.Element {
           />
           <TextInput
             label="Unit"
-            value={prescription.prescription.dispenseRequest?.quantity?.unit || 'units'}
-            disabled
+            value={unit}
+            onChange={(e) => setUnit(e.target.value)}
+            placeholder="e.g., Tablet, Capsule, ml"
           />
         </Group>
 
@@ -276,34 +389,6 @@ export function DispensingForm(props: DispensingFormProps): JSX.Element {
           onChange={(e) => setPatientInstructions(e.target.value)}
           rows={2}
         />
-
-        {/* Payment Details */}
-        <Divider label="Payment" labelPosition="left" />
-
-        <Group grow>
-          <NativeSelect
-            label="Payment Method"
-            value={paymentMethod}
-            onChange={(e) => setPaymentMethod(e.target.value)}
-            data={PAYMENT_METHODS}
-          />
-          <NumberInput
-            label="Amount Paid (₦)"
-            value={amountPaid}
-            onChange={(val) => setAmountPaid(typeof val === 'number' ? val : '')}
-            min={0}
-            thousandSeparator=","
-          />
-        </Group>
-
-        <Card withBorder padding="sm" bg="blue.0">
-          <Group justify="space-between">
-            <Text size="sm">Total Cost:</Text>
-            <Text size="lg" fw={700}>
-              ₦{totalCost.toLocaleString()}
-            </Text>
-          </Group>
-        </Card>
 
         {/* Counseling */}
         <Checkbox

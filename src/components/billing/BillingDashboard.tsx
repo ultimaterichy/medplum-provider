@@ -20,7 +20,6 @@ import {
   IconAlertCircle,
   IconCash,
   IconClock,
-  IconClipboardList,
   IconCurrencyNaira,
   IconFileInvoice,
   IconReceipt,
@@ -33,7 +32,6 @@ import { showErrorNotification } from '../../utils/notifications';
 import { ChargeCapture } from './ChargeCapture';
 import { InsuranceClaims } from './InsuranceClaims';
 import { InvoiceGenerator } from './InvoiceGenerator';
-import { OrderToBilling } from './OrderToBilling';
 import { PatientBilling } from './PatientBilling';
 import { PaymentCollection } from './PaymentCollection';
 
@@ -48,7 +46,7 @@ interface BillingStats {
 
 export function BillingDashboard(): JSX.Element {
   const medplum = useMedplum();
-  const [activeTab, setActiveTab] = useState<string | null>('pending-orders');
+  const [activeTab, setActiveTab] = useState<string | null>('charges');
   const [stats, setStats] = useState<BillingStats>({
     pendingInvoices: 0,
     todayCollections: 0,
@@ -224,17 +222,14 @@ export function BillingDashboard(): JSX.Element {
           <Card shadow="sm" padding="md" radius="md" withBorder>
             <Tabs value={activeTab} onChange={setActiveTab}>
               <Tabs.List>
-                <Tabs.Tab value="pending-orders" leftSection={<IconClipboardList size={16} />}>
-                  Unbilled Charges
+                <Tabs.Tab value="charges" leftSection={<IconReceipt size={16} />}>
+                  Charges
                 </Tabs.Tab>
                 <Tabs.Tab value="invoices" leftSection={<IconFileInvoice size={16} />}>
                   Invoices
                 </Tabs.Tab>
                 <Tabs.Tab value="payments" leftSection={<IconCash size={16} />}>
                   Payments
-                </Tabs.Tab>
-                <Tabs.Tab value="charges" leftSection={<IconReceipt size={16} />}>
-                  Charges
                 </Tabs.Tab>
                 <Tabs.Tab value="patient" leftSection={<IconCurrencyNaira size={16} />}>
                   Patient Billing
@@ -244,8 +239,8 @@ export function BillingDashboard(): JSX.Element {
                 </Tabs.Tab>
               </Tabs.List>
 
-              <Tabs.Panel value="pending-orders" pt="md">
-                <OrderToBilling onUpdate={loadStats} />
+              <Tabs.Panel value="charges" pt="md">
+                <ChargeCapture onUpdate={loadStats} />
               </Tabs.Panel>
 
               <Tabs.Panel value="invoices" pt="md">
@@ -254,10 +249,6 @@ export function BillingDashboard(): JSX.Element {
 
               <Tabs.Panel value="payments" pt="md">
                 <PaymentCollection onUpdate={loadStats} />
-              </Tabs.Panel>
-
-              <Tabs.Panel value="charges" pt="md">
-                <ChargeCapture />
               </Tabs.Panel>
 
               <Tabs.Panel value="patient" pt="md">

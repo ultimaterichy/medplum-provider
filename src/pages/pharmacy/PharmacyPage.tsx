@@ -7,7 +7,7 @@ import { PharmacyDashboard } from '../../components/pharmacy/PharmacyDashboard';
 
 export function PharmacyPage(): JSX.Element {
   return (
-    <Container size="xl" py="md">
+    <Container fluid py="md">
       <PharmacyDashboard />
     </Container>
   );

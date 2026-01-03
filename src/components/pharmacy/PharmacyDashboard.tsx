@@ -15,18 +15,20 @@ import {
   Title,
 } from '@mantine/core';
 import { formatDate, getReferenceString } from '@medplum/core';
-import type { MedicationDispense, MedicationRequest, Patient, Practitioner } from '@medplum/fhirtypes';
+import type { ChargeItem, Invoice, MedicationDispense, MedicationRequest, Patient, Practitioner } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import {
   IconAlertCircle,
   IconCheck,
   IconClock,
+  IconHistory,
   IconPill,
   IconShoppingCart,
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { showErrorNotification } from '../../utils/notifications';
+import { DispensedHistory } from './DispensedHistory';
 import { DispensingForm } from './DispensingForm';
 import { DrugInventory } from './DrugInventory';
 import { PrescriptionQueue } from './PrescriptionQueue';
@@ -39,11 +41,14 @@ interface PharmacyStats {
   averageWaitTime: string;
 }
 
+export type PaymentStatus = 'unpaid' | 'invoiced' | 'paid' | 'no-charge';
+
 export interface PrescriptionWithDetails {
   prescription: MedicationRequest;
   patient?: Patient;
   prescriber?: Practitioner;
   dispense?: MedicationDispense;
+  paymentStatus: PaymentStatus;
 }
 
 export function PharmacyDashboard(): JSX.Element {
@@ -64,19 +69,57 @@ export function PharmacyDashboard(): JSX.Element {
   const loadPrescriptions = useCallback(async () => {
     setLoading(true);
     try {
-      // Get today's date range
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const todayStr = today.toISOString().split('T')[0];
 
-      // Fetch medication requests
-      const requests = await medplum.searchResources('MedicationRequest', {
-        status: 'active,completed,on-hold',
-        _sort: '-_lastUpdated',
-        _count: '200',
-      });
+      const [requests, allChargeItems, allInvoices] = await Promise.all([
+        medplum.searchResources('MedicationRequest', {
+          status: 'active,completed,on-hold',
+          _sort: '-_lastUpdated',
+          _count: '200',
+        }),
+        medplum.searchResources('ChargeItem', { _count: '500' }),
+        medplum.searchResources('Invoice', { _count: '500' }),
+      ]);
 
-      // Fetch related resources
+      const chargeItemsByOrder = new Map<string, ChargeItem>();
+      for (const ci of allChargeItems) {
+        const orderRef = ci.supportingInformation?.[0]?.reference;
+        if (orderRef) {
+          chargeItemsByOrder.set(orderRef, ci);
+        }
+      }
+
+      const invoicesByChargeItem = new Map<string, Invoice>();
+      for (const inv of allInvoices) {
+        for (const lineItem of inv.lineItem || []) {
+          const chargeRef = lineItem.chargeItemReference?.reference;
+          if (chargeRef) {
+            invoicesByChargeItem.set(chargeRef, inv);
+          }
+        }
+      }
+
+      const getPaymentStatus = (rx: MedicationRequest): PaymentStatus => {
+        if (!rx.id) return 'no-charge';
+        const rxRef = `MedicationRequest/${rx.id}`;
+        const chargeItem = chargeItemsByOrder.get(rxRef);
+
+        if (!chargeItem) return 'no-charge';
+        if (chargeItem.status === 'billable') return 'unpaid';
+        if (chargeItem.status === 'not-billable') return 'no-charge';
+
+        if (chargeItem.status === 'billed' && chargeItem.id) {
+          const chargeRef = `ChargeItem/${chargeItem.id}`;
+          const invoice = invoicesByChargeItem.get(chargeRef);
+          if (invoice?.status === 'balanced') return 'paid';
+          return 'invoiced';
+        }
+
+        return 'unpaid';
+      };
+
       const prescriptionsWithDetails: PrescriptionWithDetails[] = await Promise.all(
         requests.map(async (rx) => {
           const patientId = rx.subject?.reference?.split('/')[1];
@@ -96,6 +139,7 @@ export function PharmacyDashboard(): JSX.Element {
             patient,
             prescriber,
             dispense: dispenses[0],
+            paymentStatus: getPaymentStatus(rx),
           };
         })
       );
@@ -131,23 +175,19 @@ export function PharmacyDashboard(): JSX.Element {
     loadPrescriptions();
   }, [loadPrescriptions]);
 
-  // Categorize prescriptions
   const categorizedPrescriptions = useMemo(() => {
     const queue = prescriptions.filter(
-      (p) => p.prescription.status === 'active' && !p.dispense
+      (p) => (p.prescription.status === 'active' || p.prescription.status === 'on-hold') && !p.dispense
     );
-    const processing = prescriptions.filter(
-      (p) => p.dispense?.status === 'in-progress'
-    );
-    const readyForPickup = prescriptions.filter(
-      (p) => p.dispense?.status === 'preparation'
-    );
+    const onHold = prescriptions.filter((p) => p.prescription.status === 'on-hold' && !p.dispense);
+    const processing = prescriptions.filter((p) => p.dispense?.status === 'in-progress');
+    const readyForPickup = prescriptions.filter((p) => p.dispense?.status === 'preparation');
     const completedToday = prescriptions.filter((p) => {
       const today = new Date().toISOString().split('T')[0];
       return p.dispense?.status === 'completed' && p.dispense?.whenHandedOver?.startsWith(today);
     });
 
-    return { queue, processing, readyForPickup, completedToday };
+    return { queue, onHold, processing, readyForPickup, completedToday };
   }, [prescriptions]);
 
   const handlePrescriptionUpdate = useCallback(() => {
@@ -233,8 +273,13 @@ export function PharmacyDashboard(): JSX.Element {
             <Stack gap="xs">
               <QueueItem
                 label="Pending"
-                count={categorizedPrescriptions.queue.length}
+                count={categorizedPrescriptions.queue.length - categorizedPrescriptions.onHold.length}
                 color="blue"
+              />
+              <QueueItem
+                label="On Hold"
+                count={categorizedPrescriptions.onHold.length}
+                color="red"
               />
               <QueueItem
                 label="Processing"
@@ -283,6 +328,9 @@ export function PharmacyDashboard(): JSX.Element {
                 <Tabs.Tab value="dispense" leftSection={<IconShoppingCart size={16} />}>
                   Dispensing
                 </Tabs.Tab>
+                <Tabs.Tab value="history" leftSection={<IconHistory size={16} />}>
+                  Dispensed History
+                </Tabs.Tab>
                 <Tabs.Tab value="inventory" leftSection={<IconPill size={16} />}>
                   Inventory
                 </Tabs.Tab>
@@ -312,6 +360,10 @@ export function PharmacyDashboard(): JSX.Element {
                     </Stack>
                   </Card>
                 )}
+              </Tabs.Panel>
+
+              <Tabs.Panel value="history" pt="md">
+                <DispensedHistory />
               </Tabs.Panel>
 
               <Tabs.Panel value="inventory" pt="md">

@@ -7,7 +7,7 @@ import { LabDashboard } from '../../components/laboratory/LabDashboard';
 
 export function LaboratoryPage(): JSX.Element {
   return (
-    <Container size="xl" py="md">
+    <Container fluid py="md">
       <LabDashboard />
     </Container>
   );

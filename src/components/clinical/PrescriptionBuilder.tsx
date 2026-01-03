@@ -18,7 +18,7 @@ import {
   Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { createReference, getDisplayString } from '@medplum/core';
+import { createReference, getDisplayString, getReferenceString } from '@medplum/core';
 import type { Encounter, Medication, MedicationRequest, Patient, Practitioner } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import { IconCheck, IconPill, IconPlus, IconTrash } from '@tabler/icons-react';
@@ -163,9 +163,20 @@ export function PrescriptionBuilder(props: PrescriptionBuilderProps): JSX.Elemen
           status: 'cancelled',
         });
         setExistingPrescriptions((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+
+        const rxRef = getReferenceString(prescription);
+        const linkedCharges = await medplum.searchResources('ChargeItem', { _count: '100' });
+        const chargeToCancel = linkedCharges.find(
+          (c) => c.supportingInformation?.some((s) => s.reference === rxRef) && c.status === 'billable'
+        );
+
+        if (chargeToCancel) {
+          await medplum.updateResource({ ...chargeToCancel, status: 'not-billable' });
+        }
+
         notifications.show({
           title: 'Prescription Cancelled',
-          message: 'The prescription has been cancelled',
+          message: 'The prescription and its charge have been cancelled',
           color: 'orange',
         });
       } catch (error) {

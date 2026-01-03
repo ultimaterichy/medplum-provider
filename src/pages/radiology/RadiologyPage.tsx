@@ -7,7 +7,7 @@ import { RadiologyWorklist } from '../../components/imaging/RadiologyWorklist';
 
 export function RadiologyPage(): JSX.Element {
   return (
-    <Container size="xl" py="md">
+    <Container fluid py="md">
       <RadiologyWorklist />
     </Container>
   );
