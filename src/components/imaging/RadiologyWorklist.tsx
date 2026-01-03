@@ -14,6 +14,7 @@ import {
   Paper,
   Skeleton,
   Stack,
+  Stepper,
   Tabs,
   Text,
   TextInput,
@@ -38,6 +39,7 @@ import {
   IconDotsVertical,
   IconFileDescription,
   IconPlayerPlay,
+  IconPlus,
   IconRadar2,
   IconSearch,
   IconX,
@@ -45,6 +47,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { showErrorNotification } from '../../utils/notifications';
+import { ImagingOrderForm } from '../clinical/ImagingOrderForm';
 import { RadiologyReport } from './RadiologyReport';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
@@ -91,6 +94,12 @@ export function RadiologyWorklist(): JSX.Element {
   const [modalityFilter, setModalityFilter] = useState('all');
   const [selectedOrder, setSelectedOrder] = useState<ImagingOrderWithDetails | null>(null);
   const [reportModalOpened, { open: openReportModal, close: closeReportModal }] = useDisclosure(false);
+  const [newOrderModalOpened, { open: openNewOrderModal, close: closeNewOrderModal }] = useDisclosure(false);
+  const [newOrderStep, setNewOrderStep] = useState(0);
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
+  const [patientSearchTerm, setPatientSearchTerm] = useState('');
+  const [patientSearchResults, setPatientSearchResults] = useState<Patient[]>([]);
+  const [searchingPatients, setSearchingPatients] = useState(false);
   const [processingId, setProcessingId] = useState<string | null>(null);
   const [stats, setStats] = useState<RadiologyStats>({
     ordersReceived: 0,
@@ -108,7 +117,7 @@ export function RadiologyWorklist(): JSX.Element {
 
       // Fetch imaging service requests
       const serviceRequests = await medplum.searchResources('ServiceRequest', {
-        category: `${SERVICE_CATEGORY_SYSTEM}|imaging`,
+        category: `${SERVICE_CATEGORY_SYSTEM}|radiology`,
         _sort: '-_lastUpdated',
         _count: '200',
       });
@@ -291,6 +300,52 @@ export function RadiologyWorklist(): JSX.Element {
     openReportModal();
   }, [openReportModal]);
 
+  const handlePatientSearch = useCallback(async () => {
+    if (!patientSearchTerm || patientSearchTerm.length < 2) {
+      setPatientSearchResults([]);
+      return;
+    }
+
+    setSearchingPatients(true);
+    try {
+      const results = await medplum.searchResources('Patient', {
+        _filter: `name co "${patientSearchTerm}" or identifier eq "${patientSearchTerm}"`,
+        _count: '10',
+        _sort: '-_lastUpdated',
+      });
+      setPatientSearchResults(results);
+    } catch (error) {
+      showErrorNotification(error);
+    } finally {
+      setSearchingPatients(false);
+    }
+  }, [medplum, patientSearchTerm]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      handlePatientSearch();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [patientSearchTerm, handlePatientSearch]);
+
+  const handleSelectPatient = useCallback((patient: Patient) => {
+    setSelectedPatient(patient);
+    setNewOrderStep(1);
+  }, []);
+
+  const handleCloseNewOrderModal = useCallback(() => {
+    closeNewOrderModal();
+    setNewOrderStep(0);
+    setSelectedPatient(null);
+    setPatientSearchTerm('');
+    setPatientSearchResults([]);
+  }, [closeNewOrderModal]);
+
+  const handleNewOrderSuccess = useCallback(() => {
+    handleCloseNewOrderModal();
+    loadOrders();
+  }, [handleCloseNewOrderModal, loadOrders]);
+
   const handleCancelOrder = useCallback(
     async (order: ImagingOrderWithDetails) => {
       setProcessingId(order.order.id!);
@@ -339,7 +394,12 @@ export function RadiologyWorklist(): JSX.Element {
             </ThemeIcon>
             <Title order={2}>Radiology Worklist</Title>
           </Group>
-          <Text c="dimmed">{formatDate(new Date().toISOString())}</Text>
+          <Group>
+            <Button leftSection={<IconPlus size={16} />} onClick={openNewOrderModal}>
+              New Order
+            </Button>
+            <Text c="dimmed">{formatDate(new Date().toISOString())}</Text>
+          </Group>
         </Group>
 
         {/* Stats Cards */}
@@ -490,6 +550,105 @@ export function RadiologyWorklist(): JSX.Element {
             }}
             onCancel={closeReportModal}
           />
+        )}
+      </Modal>
+
+      {/* New Order Modal */}
+      <Modal
+        opened={newOrderModalOpened}
+        onClose={handleCloseNewOrderModal}
+        title="New Imaging Order"
+        size="xl"
+      >
+        <Stepper active={newOrderStep} size="sm" mb="lg">
+          <Stepper.Step label="Select Patient" />
+          <Stepper.Step label="Order Details" />
+        </Stepper>
+
+        {newOrderStep === 0 && (
+          <Stack gap="md">
+            <TextInput
+              placeholder="Search by patient name or MRN..."
+              leftSection={<IconSearch size={16} />}
+              value={patientSearchTerm}
+              onChange={(e) => setPatientSearchTerm(e.target.value)}
+              autoFocus
+            />
+
+            {searchingPatients && (
+              <Stack gap="xs">
+                <Skeleton height={50} />
+                <Skeleton height={50} />
+              </Stack>
+            )}
+
+            {!searchingPatients && patientSearchResults.length > 0 && (
+              <Stack gap="xs">
+                {patientSearchResults.map((patient) => (
+                  <Card
+                    key={patient.id}
+                    withBorder
+                    padding="sm"
+                    style={{ cursor: 'pointer' }}
+                    onClick={() => handleSelectPatient(patient)}
+                  >
+                    <Group justify="space-between">
+                      <div>
+                        <Text fw={500}>
+                          {patient.name?.[0] ? formatHumanName(patient.name[0]) : 'Unknown'}
+                        </Text>
+                        <Text size="xs" c="dimmed">
+                          MRN: {patient.identifier?.find((i) => i.system?.includes('mrn'))?.value || patient.id?.slice(0, 8)}
+                        </Text>
+                      </div>
+                      <Text size="sm" c="dimmed">
+                        {patient.birthDate}
+                      </Text>
+                    </Group>
+                  </Card>
+                ))}
+              </Stack>
+            )}
+
+            {!searchingPatients && patientSearchTerm.length >= 2 && patientSearchResults.length === 0 && (
+              <Text c="dimmed" ta="center" py="xl">
+                No patients found
+              </Text>
+            )}
+
+            {patientSearchTerm.length < 2 && (
+              <Text c="dimmed" ta="center" py="xl">
+                Enter at least 2 characters to search
+              </Text>
+            )}
+          </Stack>
+        )}
+
+        {newOrderStep === 1 && selectedPatient && (
+          <Stack gap="md">
+            <Card withBorder padding="sm" bg="gray.0">
+              <Group justify="space-between">
+                <div>
+                  <Text fw={500}>
+                    {selectedPatient.name?.[0] ? formatHumanName(selectedPatient.name[0]) : 'Unknown'}
+                  </Text>
+                  <Text size="xs" c="dimmed">
+                    MRN: {selectedPatient.identifier?.find((i) => i.system?.includes('mrn'))?.value || selectedPatient.id?.slice(0, 8)}
+                  </Text>
+                </div>
+                <Button variant="subtle" size="xs" onClick={() => setNewOrderStep(0)}>
+                  Change Patient
+                </Button>
+              </Group>
+            </Card>
+
+            <ImagingOrderForm
+              patient={selectedPatient}
+              onSuccess={handleNewOrderSuccess}
+              onCancel={handleCloseNewOrderModal}
+              compact
+            />
+          </Stack>
         )}
       </Modal>
     </>

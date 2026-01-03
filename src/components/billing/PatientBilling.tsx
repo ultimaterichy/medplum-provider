@@ -17,7 +17,7 @@ import {
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { formatDate, formatHumanName } from '@medplum/core';
-import type { ChargeItem, Encounter, Invoice, Patient } from '@medplum/fhirtypes';
+import type { ChargeItem, Encounter, Invoice, Patient, PaymentReconciliation } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
 import {
   IconCurrencyNaira,
@@ -67,7 +67,7 @@ export function PatientBilling(): JSX.Element {
 
       // Get first matching patient's billing info
       const patient = patients[0];
-      const [encounters, charges, invoices] = await Promise.all([
+      const [encounters, charges, invoices, payments] = await Promise.all([
         medplum.searchResources('Encounter', {
           patient: `Patient/${patient.id}`,
           _sort: '-date',
@@ -82,6 +82,7 @@ export function PatientBilling(): JSX.Element {
           _sort: '-date',
           _count: '20',
         }),
+        medplum.searchResources('PaymentReconciliation', { _count: '200' }),
       ]);
 
       // Calculate totals
@@ -89,8 +90,12 @@ export function PatientBilling(): JSX.Element {
         return sum + (charge.priceOverride?.value || 0);
       }, 0);
 
-      // Mock paid amount (in production, sum from PaymentReconciliation)
-      const totalPaid = totalCharges * 0.7;
+      // Calculate paid from PaymentReconciliation linked to patient's invoices
+      const patientInvoiceIds = new Set(invoices.map((inv) => `Invoice/${inv.id}`));
+      const patientPayments = payments.filter((p) =>
+        p.detail?.some((d) => d.request?.reference && patientInvoiceIds.has(d.request.reference))
+      );
+      const totalPaid = patientPayments.reduce((sum, p) => sum + (p.paymentAmount?.value || 0), 0);
 
       setSelectedAccount({
         patient,

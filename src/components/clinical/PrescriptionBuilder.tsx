@@ -25,6 +25,7 @@ import { IconCheck, IconPill, IconPlus, IconTrash } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
+import { createChargeItemsFromMedicationRequest } from '../../utils/chargeitems';
 import { showErrorNotification } from '../../utils/notifications';
 
 export interface PrescriptionBuilderProps {
@@ -129,14 +130,50 @@ export function PrescriptionBuilder(props: PrescriptionBuilderProps): JSX.Elemen
   const [saving, setSaving] = useState(false);
   const [items, setItems] = useState<PrescriptionItem[]>([createEmptyItem()]);
   const [medications, setMedications] = useState<Medication[]>([]);
+  const [existingPrescriptions, setExistingPrescriptions] = useState<MedicationRequest[]>([]);
+  const [loadingExisting, setLoadingExisting] = useState(false);
 
-  // Load available medications
   useEffect(() => {
     medplum
       .searchResources('Medication', { status: 'active', _count: '200' })
       .then(setMedications)
       .catch((err) => showErrorNotification(err));
   }, [medplum]);
+
+  useEffect(() => {
+    if (!encounter?.id) return;
+
+    setLoadingExisting(true);
+    medplum
+      .searchResources('MedicationRequest', {
+        encounter: `Encounter/${encounter.id}`,
+        _sort: '-_lastUpdated',
+        _count: '50',
+      })
+      .then(setExistingPrescriptions)
+      .catch(showErrorNotification)
+      .finally(() => setLoadingExisting(false));
+  }, [medplum, encounter?.id]);
+
+  const handleCancelPrescription = useCallback(
+    async (prescription: MedicationRequest) => {
+      try {
+        const updated = await medplum.updateResource<MedicationRequest>({
+          ...prescription,
+          status: 'cancelled',
+        });
+        setExistingPrescriptions((prev) => prev.map((p) => (p.id === updated.id ? updated : p)));
+        notifications.show({
+          title: 'Prescription Cancelled',
+          message: 'The prescription has been cancelled',
+          color: 'orange',
+        });
+      } catch (error) {
+        showErrorNotification(error);
+      }
+    },
+    [medplum]
+  );
 
   // Create autocomplete data
   const medicationOptions = useMemo(() => {
@@ -304,7 +341,16 @@ export function PrescriptionBuilder(props: PrescriptionBuilderProps): JSX.Elemen
 
         const created = await medplum.createResource(medicationRequest);
         prescriptions.push(created);
+
+        // Auto-create ChargeItem for billing
+        const unitPrice = getMedicationPrice(item.medication) || 0;
+        if (unitPrice > 0) {
+          await createChargeItemsFromMedicationRequest(medplum, patient, encounter, created, unitPrice);
+        }
       }
+
+      setExistingPrescriptions((prev) => [...prescriptions, ...prev]);
+      setItems([createEmptyItem()]);
 
       notifications.show({
         title: 'Prescriptions Saved',
@@ -336,7 +382,69 @@ export function PrescriptionBuilder(props: PrescriptionBuilderProps): JSX.Elemen
           )}
         </Group>
 
-        {/* Prescription Items */}
+        {/* Existing Prescriptions */}
+        {existingPrescriptions.length > 0 && (
+          <Card withBorder padding="sm" bg="gray.0">
+            <Stack gap="xs">
+              <Text fw={500} size="sm">
+                Existing Prescriptions ({existingPrescriptions.filter((p) => p.status === 'active').length} active)
+              </Text>
+              <Table striped highlightOnHover>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>Medication</Table.Th>
+                    <Table.Th>Dosage</Table.Th>
+                    <Table.Th>Status</Table.Th>
+                    <Table.Th>Action</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {existingPrescriptions.map((rx) => {
+                    const medName =
+                      rx.medicationCodeableConcept?.text ||
+                      rx.medicationCodeableConcept?.coding?.[0]?.display ||
+                      rx.medicationReference?.display ||
+                      'Unknown';
+                    const dosageText = rx.dosageInstruction?.[0]?.text || '';
+                    return (
+                      <Table.Tr key={rx.id} opacity={rx.status === 'cancelled' ? 0.5 : 1}>
+                        <Table.Td>{medName}</Table.Td>
+                        <Table.Td>{dosageText}</Table.Td>
+                        <Table.Td>
+                          <Badge
+                            size="sm"
+                            color={rx.status === 'active' ? 'green' : rx.status === 'cancelled' ? 'red' : 'gray'}
+                          >
+                            {rx.status}
+                          </Badge>
+                        </Table.Td>
+                        <Table.Td>
+                          {rx.status === 'active' && (
+                            <Button
+                              size="xs"
+                              variant="subtle"
+                              color="red"
+                              onClick={() => handleCancelPrescription(rx)}
+                            >
+                              Cancel
+                            </Button>
+                          )}
+                        </Table.Td>
+                      </Table.Tr>
+                    );
+                  })}
+                </Table.Tbody>
+              </Table>
+            </Stack>
+          </Card>
+        )}
+
+        {loadingExisting && <Text size="sm" c="dimmed">Loading existing prescriptions...</Text>}
+
+        {/* New Prescription Items */}
+        <Text fw={500} size="sm" mt="md">
+          Add New Prescriptions
+        </Text>
         <Stack gap="md">
           {items.map((item, index) => (
             <Card key={item.id} withBorder padding="sm" radius="sm">

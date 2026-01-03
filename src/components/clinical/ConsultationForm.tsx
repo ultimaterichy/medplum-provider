@@ -31,7 +31,7 @@ import {
   IconStethoscope,
   IconUserShare,
 } from '@tabler/icons-react';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { showErrorNotification } from '../../utils/notifications';
 import { PatientBanner } from '../common/PatientBanner';
@@ -93,6 +93,77 @@ export function ConsultationForm(props: ConsultationFormProps): JSX.Element {
   const [labModalOpened, { open: openLabModal, close: closeLabModal }] = useDisclosure(false);
   const [imagingModalOpened, { open: openImagingModal, close: closeImagingModal }] = useDisclosure(false);
   const [referralModalOpened, { open: openReferralModal, close: closeReferralModal }] = useDisclosure(false);
+
+  useEffect(() => {
+    const CLINICAL_NOTES_URL = 'https://nigeria-emr.com/fhir/StructureDefinition/clinical-notes';
+    const clinicalNotesExt = encounter.extension?.find((e) => e.url === CLINICAL_NOTES_URL);
+
+    if (clinicalNotesExt?.valueString) {
+      const text = clinicalNotesExt.valueString;
+      const parsed: Partial<ConsultationData> = {};
+
+      const sectionHeaders: Array<{ key: keyof ConsultationData; header: string }> = [
+        { key: 'chiefComplaint', header: 'CHIEF COMPLAINT:' },
+        { key: 'historyOfPresentIllness', header: 'HISTORY OF PRESENT ILLNESS:' },
+        { key: 'physicalExamination', header: 'PHYSICAL EXAMINATION:' },
+        { key: 'assessment', header: 'ASSESSMENT:' },
+        { key: 'plan', header: 'PLAN:' },
+      ];
+
+      for (let i = 0; i < sectionHeaders.length; i++) {
+        const { key, header } = sectionHeaders[i];
+        const startIdx = text.indexOf(header);
+        if (startIdx === -1) continue;
+
+        const contentStart = startIdx + header.length;
+        let endIdx = text.length;
+
+        for (let j = i + 1; j < sectionHeaders.length; j++) {
+          const nextSectionIdx = text.indexOf(sectionHeaders[j].header);
+          if (nextSectionIdx !== -1) {
+            endIdx = nextSectionIdx;
+            break;
+          }
+        }
+
+        const content = text.slice(contentStart, endIdx).trim();
+        if (content) {
+          parsed[key] = content;
+        }
+      }
+
+      setFormData((prev) => ({ ...prev, ...parsed }));
+    } else if (encounter.reasonCode?.[0]?.text) {
+      setFormData((prev) => ({
+        ...prev,
+        chiefComplaint: prev.chiefComplaint || encounter.reasonCode?.[0]?.text || '',
+      }));
+    }
+  }, [encounter]);
+
+  useEffect(() => {
+    if (!encounter.id) return;
+
+    const encounterRef = `Encounter/${encounter.id}`;
+
+    Promise.all([
+      medplum.searchResources('Observation', { encounter: encounterRef, _count: '100' }),
+      medplum.searchResources('MedicationRequest', { encounter: encounterRef, _count: '100' }),
+      medplum.searchResources('ServiceRequest', { encounter: encounterRef, category: 'laboratory', _count: '100' }),
+      medplum.searchResources('ServiceRequest', { encounter: encounterRef, category: 'radiology', _count: '100' }),
+      medplum.searchResources('ServiceRequest', { encounter: encounterRef, category: 'consultation', _count: '100' }),
+    ])
+      .then(([vitals, prescriptions, labs, imaging, referrals]) => {
+        setOrderCounts({
+          vitals: vitals.length,
+          prescriptions: prescriptions.length,
+          labs: labs.length,
+          imaging: imaging.length,
+          referrals: referrals.length,
+        });
+      })
+      .catch(showErrorNotification);
+  }, [medplum, encounter.id]);
 
   const handleFieldChange = useCallback(<K extends keyof ConsultationData>(field: K, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -225,7 +296,7 @@ export function ConsultationForm(props: ConsultationFormProps): JSX.Element {
     }
   }, [formData, encounter, medplum, onSuccess]);
 
-  const totalOrders = Object.values(orderCounts).reduce((a, b) => a + b, 0);
+  const totalOrders = orderCounts.prescriptions + orderCounts.labs + orderCounts.imaging + orderCounts.referrals;
 
   return (
     <>

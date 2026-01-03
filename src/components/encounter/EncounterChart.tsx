@@ -22,6 +22,7 @@ import { ChartNoteStatus } from '../../types/encounter';
 import { updateEncounterStatus } from '../../utils/encounter';
 import { showErrorNotification } from '../../utils/notifications';
 import { ConsultationForm } from '../clinical/ConsultationForm';
+import { PatientSummaryPanel } from '../common/PatientSummaryPanel';
 import { TaskPanel } from '../tasks/encounter/TaskPanel';
 import { BillingTab } from './BillingTab';
 import { EncounterHeader } from './EncounterHeader';
@@ -274,94 +275,96 @@ export const EncounterChart = (props: EncounterChartProps): JSX.Element => {
           onSign={handleSign}
         />
         <Box p="md">
-          {activeTab === 'notes' && (
-            <Stack gap="md">
-              <SignAddendum encounter={encounter} provenances={provenances} chartNoteStatus={chartNoteStatus} />
+          <Stack gap="md">
+            <PatientSummaryPanel patient={patientResource} />
 
-              {/* Show option to switch between forms */}
-              {!showNewConsultationForm && (
-                <Group justify="flex-end">
-                  <Button
-                    variant="subtle"
-                    size="xs"
-                    leftSection={<IconStethoscope size={14} />}
-                    onClick={() => setUseNewConsultationForm(true)}
-                  >
-                    Use Enhanced Consultation Form
-                  </Button>
-                </Group>
-              )}
+            {activeTab === 'notes' && (
+              <Stack gap="md">
+                <SignAddendum encounter={encounter} provenances={provenances} chartNoteStatus={chartNoteStatus} />
 
-              {showNewConsultationForm ? (
-                /* New enhanced consultation form */
-                <ConsultationForm
-                  encounter={encounter}
-                  patient={patientResource}
-                  onSuccess={handleConsultationSuccess}
-                  onCancel={clinicalImpression || tasks.length > 0 ? () => setUseNewConsultationForm(false) : undefined}
-                />
-              ) : (
-                /* Existing clinical impression form */
-                <>
-                  {clinicalImpression ? (
-                    <Card withBorder shadow="sm" mt="md">
-                      <Title order={4} mb="md">
-                        Chart Note
-                      </Title>
-                      <Textarea
-                        defaultValue={clinicalImpression.note?.[0]?.text}
-                        value={chartNote}
-                        onChange={handleChartNoteChange}
-                        autosize
-                        minRows={4}
-                        maxRows={8}
-                        disabled={chartNoteStatus === ChartNoteStatus.SignedAndLocked}
-                        placeholder="Enter clinical notes..."
+                {!showNewConsultationForm && (
+                  <Group justify="flex-end">
+                    <Button
+                      variant="subtle"
+                      size="xs"
+                      leftSection={<IconStethoscope size={14} />}
+                      onClick={() => setUseNewConsultationForm(true)}
+                    >
+                      Use Enhanced Consultation Form
+                    </Button>
+                  </Group>
+                )}
+
+                {showNewConsultationForm ? (
+                  <ConsultationForm
+                    encounter={encounter}
+                    patient={patientResource}
+                    onSuccess={handleConsultationSuccess}
+                    onCancel={clinicalImpression || tasks.length > 0 ? () => setUseNewConsultationForm(false) : undefined}
+                  />
+                ) : (
+                  <>
+                    {clinicalImpression ? (
+                      <Card withBorder shadow="sm" mt="md">
+                        <Title order={4} mb="md">
+                          Chart Note
+                        </Title>
+                        <Textarea
+                          defaultValue={clinicalImpression.note?.[0]?.text}
+                          value={chartNote}
+                          onChange={handleChartNoteChange}
+                          autosize
+                          minRows={4}
+                          maxRows={8}
+                          disabled={chartNoteStatus === ChartNoteStatus.SignedAndLocked}
+                          placeholder="Enter clinical notes..."
+                        />
+                      </Card>
+                    ) : (
+                      <Card withBorder shadow="sm" mt="md" p="xl">
+                        <Stack align="center" gap="md">
+                          <IconNotes size={48} color="var(--mantine-color-gray-5)" />
+                          <Text c="dimmed" ta="center">
+                            No clinical notes have been started for this encounter.
+                          </Text>
+                          <Group>
+                            <Button variant="light" onClick={handleCreateClinicalImpression}>
+                              Start Simple Note
+                            </Button>
+                            <Button onClick={() => setUseNewConsultationForm(true)}>
+                              Start Full Consultation
+                            </Button>
+                          </Group>
+                        </Stack>
+                      </Card>
+                    )}
+                    {tasks.map((task: Task) => (
+                      <TaskPanel
+                        key={task.id}
+                        task={task}
+                        onUpdateTask={updateTaskList}
+                        enabled={chartNoteStatus !== ChartNoteStatus.SignedAndLocked}
                       />
-                    </Card>
-                  ) : (
-                    <Card withBorder shadow="sm" mt="md" p="xl">
-                      <Stack align="center" gap="md">
-                        <IconNotes size={48} color="var(--mantine-color-gray-5)" />
-                        <Text c="dimmed" ta="center">
-                          No clinical notes have been started for this encounter.
-                        </Text>
-                        <Group>
-                          <Button variant="light" onClick={handleCreateClinicalImpression}>
-                            Start Simple Note
-                          </Button>
-                          <Button onClick={() => setUseNewConsultationForm(true)}>
-                            Start Full Consultation
-                          </Button>
-                        </Group>
-                      </Stack>
-                    </Card>
-                  )}
-                  {tasks.map((task: Task) => (
-                    <TaskPanel
-                      key={task.id}
-                      task={task}
-                      onUpdateTask={updateTaskList}
-                      enabled={chartNoteStatus !== ChartNoteStatus.SignedAndLocked}
-                    />
-                  ))}
-                </>
-              )}
-            </Stack>
-          )}
-          {activeTab === 'details' && (
-            <BillingTab
-              encounter={encounter}
-              setEncounter={setEncounter}
-              claim={claim}
-              patient={patientResource}
-              practitioner={practitioner}
-              setPractitioner={setPractitioner}
-              chargeItems={chargeItems}
-              setChargeItems={setChargeItems}
-              setClaim={setClaim}
-            />
-          )}
+                    ))}
+                  </>
+                )}
+              </Stack>
+            )}
+
+            {activeTab === 'details' && (
+              <BillingTab
+                encounter={encounter}
+                setEncounter={setEncounter}
+                claim={claim}
+                patient={patientResource}
+                practitioner={practitioner}
+                setPractitioner={setPractitioner}
+                chargeItems={chargeItems}
+                setChargeItems={setChargeItems}
+                setClaim={setClaim}
+              />
+            )}
+          </Stack>
         </Box>
       </Stack>
     </>

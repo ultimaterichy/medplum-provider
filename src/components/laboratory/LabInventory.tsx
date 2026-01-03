@@ -24,6 +24,7 @@ import { useMedplum } from '@medplum/react';
 import { IconAlertTriangle, IconEdit, IconFlask, IconSearch } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
+import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
@@ -137,21 +138,11 @@ export function LabInventory(): JSX.Element {
       });
 
       const inventoryItems: LabInventoryItem[] = labTestItems.map((test) => {
-        const stockExt = test.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/stock-quantity'
-        );
-        const reorderExt = test.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/reorder-level'
-        );
-        const priceExt = test.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/service-price'
-        );
-        const expiryExt = test.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/expiry-date'
-        );
-        const lotExt = test.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/lot-number'
-        );
+        const stockExt = test.extension?.find((e) => e.url === FHIR_EXTENSIONS.STOCK_QUANTITY);
+        const reorderExt = test.extension?.find((e) => e.url === FHIR_EXTENSIONS.REORDER_LEVEL);
+        const priceExt = test.extension?.find((e) => e.url === FHIR_EXTENSIONS.SERVICE_PRICE);
+        const expiryExt = test.extension?.find((e) => e.url === FHIR_EXTENSIONS.EXPIRY_DATE);
+        const lotExt = test.extension?.find((e) => e.url === FHIR_EXTENSIONS.LOT_NUMBER);
 
         return {
           activityDefinition: test,
@@ -249,12 +240,10 @@ export function LabInventory(): JSX.Element {
       const newQuantity = selectedItem.stockQuantity + adjustQuantity;
 
       const updatedExtensions =
-        selectedItem.activityDefinition.extension?.filter(
-          (e) => e.url !== 'https://nigeria-emr.com/fhir/StructureDefinition/stock-quantity'
-        ) || [];
+        selectedItem.activityDefinition.extension?.filter((e) => e.url !== FHIR_EXTENSIONS.STOCK_QUANTITY) || [];
 
       updatedExtensions.push({
-        url: 'https://nigeria-emr.com/fhir/StructureDefinition/stock-quantity',
+        url: FHIR_EXTENSIONS.STOCK_QUANTITY,
         valueInteger: Math.max(0, newQuantity),
       });
 

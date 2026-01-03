@@ -28,6 +28,7 @@ import { useMedplum } from '@medplum/react';
 import { IconCheck, IconPill, IconPrinter } from '@tabler/icons-react';
 import { useCallback, useState } from 'react';
 import type { JSX } from 'react';
+import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
 
 export interface PrescriptionWithDetails {
@@ -115,29 +116,14 @@ export function DispensingForm(props: DispensingFormProps): JSX.Element {
         dosageInstruction: prescription.prescription.dosageInstruction,
         note: notes ? [{ text: notes }] : undefined,
         extension: [
+          { url: FHIR_EXTENSIONS.BATCH_NUMBER, valueString: batchNumber },
+          { url: FHIR_EXTENSIONS.EXPIRY_DATE, valueDate: expiryDate },
+          { url: FHIR_EXTENSIONS.PAYMENT_METHOD, valueString: paymentMethod },
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/batch-number',
-            valueString: batchNumber,
+            url: FHIR_EXTENSIONS.AMOUNT_PAID,
+            valueMoney: { value: typeof amountPaid === 'number' ? amountPaid : 0, currency: 'NGN' },
           },
-          {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/expiry-date',
-            valueDate: expiryDate,
-          },
-          {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/payment-method',
-            valueString: paymentMethod,
-          },
-          {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/amount-paid',
-            valueMoney: {
-              value: typeof amountPaid === 'number' ? amountPaid : 0,
-              currency: 'NGN',
-            },
-          },
-          {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/counseling-provided',
-            valueBoolean: counselingProvided,
-          },
+          { url: FHIR_EXTENSIONS.COUNSELING_PROVIDED, valueBoolean: counselingProvided },
         ],
       };
 

@@ -20,6 +20,7 @@ import {
   IconAlertCircle,
   IconCash,
   IconClock,
+  IconClipboardList,
   IconCurrencyNaira,
   IconFileInvoice,
   IconReceipt,
@@ -32,6 +33,7 @@ import { showErrorNotification } from '../../utils/notifications';
 import { ChargeCapture } from './ChargeCapture';
 import { InsuranceClaims } from './InsuranceClaims';
 import { InvoiceGenerator } from './InvoiceGenerator';
+import { OrderToBilling } from './OrderToBilling';
 import { PatientBilling } from './PatientBilling';
 import { PaymentCollection } from './PaymentCollection';
 
@@ -46,7 +48,7 @@ interface BillingStats {
 
 export function BillingDashboard(): JSX.Element {
   const medplum = useMedplum();
-  const [activeTab, setActiveTab] = useState<string | null>('invoices');
+  const [activeTab, setActiveTab] = useState<string | null>('pending-orders');
   const [stats, setStats] = useState<BillingStats>({
     pendingInvoices: 0,
     todayCollections: 0,
@@ -61,23 +63,48 @@ export function BillingDashboard(): JSX.Element {
   const loadStats = useCallback(async () => {
     setLoading(true);
     try {
-      // Fetch invoice data (ChargeItem doesn't support status search parameter)
-      const [invoices, chargeItems] = await Promise.all([
-        medplum.search('Invoice', { status: 'issued', _summary: 'count' }),
-        medplum.searchResources('ChargeItem', { _count: '200' }),
+      const today = new Date().toISOString().split('T')[0];
+
+      const [allInvoices, allPayments, allClaims] = await Promise.all([
+        medplum.searchResources('Invoice', { _count: '500' }),
+        medplum.searchResources('PaymentReconciliation', { _count: '500' }),
+        medplum.searchResources('Claim', { _count: '200' }),
       ]);
 
-      // Filter billable charge items client-side (for future use)
-      const _billableCharges = chargeItems.filter((c) => c.status === 'billable');
+      const pendingInvoices = allInvoices.filter((inv) => inv.status === 'issued').length;
 
-      // Mock stats calculation (in production, aggregate from actual resources)
+      const outstandingBalance = allInvoices
+        .filter((inv) => inv.status === 'issued')
+        .reduce((sum, inv) => sum + (inv.totalNet?.value || 0), 0);
+
+      const todayPayments = allPayments.filter((p) => p.paymentDate === today || p.created?.startsWith(today));
+      const todayCollections = todayPayments.reduce((sum, p) => sum + (p.paymentAmount?.value || 0), 0);
+
+      const insurancePending = allClaims.filter(
+        (claim) => claim.status === 'active' || claim.status === 'draft'
+      ).length;
+
+      let cashRevenue = 0;
+      let insuranceRevenue = 0;
+
+      for (const payment of allPayments) {
+        const amount = payment.paymentAmount?.value || 0;
+        const method = payment.detail?.[0]?.type?.coding?.[0]?.code;
+
+        if (method === 'insurance') {
+          insuranceRevenue += amount;
+        } else {
+          cashRevenue += amount;
+        }
+      }
+
       setStats({
-        pendingInvoices: invoices.total || 0,
-        todayCollections: Math.floor(Math.random() * 500000) + 100000,
-        outstandingBalance: Math.floor(Math.random() * 2000000) + 500000,
-        insurancePending: Math.floor(Math.random() * 20) + 5,
-        cashRevenue: Math.floor(Math.random() * 3000000) + 1000000,
-        insuranceRevenue: Math.floor(Math.random() * 2000000) + 500000,
+        pendingInvoices,
+        todayCollections,
+        outstandingBalance,
+        insurancePending,
+        cashRevenue,
+        insuranceRevenue,
       });
     } catch (error) {
       showErrorNotification(error);
@@ -197,6 +224,9 @@ export function BillingDashboard(): JSX.Element {
           <Card shadow="sm" padding="md" radius="md" withBorder>
             <Tabs value={activeTab} onChange={setActiveTab}>
               <Tabs.List>
+                <Tabs.Tab value="pending-orders" leftSection={<IconClipboardList size={16} />}>
+                  Unbilled Charges
+                </Tabs.Tab>
                 <Tabs.Tab value="invoices" leftSection={<IconFileInvoice size={16} />}>
                   Invoices
                 </Tabs.Tab>
@@ -213,6 +243,10 @@ export function BillingDashboard(): JSX.Element {
                   Insurance Claims
                 </Tabs.Tab>
               </Tabs.List>
+
+              <Tabs.Panel value="pending-orders" pt="md">
+                <OrderToBilling onUpdate={loadStats} />
+              </Tabs.Panel>
 
               <Tabs.Panel value="invoices" pt="md">
                 <InvoiceGenerator onUpdate={loadStats} />

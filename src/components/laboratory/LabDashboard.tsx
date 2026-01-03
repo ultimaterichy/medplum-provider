@@ -6,6 +6,7 @@ import {
   Card,
   Grid,
   Group,
+  Modal,
   Paper,
   RingProgress,
   Stack,
@@ -14,6 +15,7 @@ import {
   ThemeIcon,
   Title,
 } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { formatDate, getReferenceString } from '@medplum/core';
 import type { DiagnosticReport, Patient, Practitioner, ServiceRequest, Specimen } from '@medplum/fhirtypes';
 import { useMedplum } from '@medplum/react';
@@ -28,6 +30,8 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { showErrorNotification } from '../../utils/notifications';
+import { LabOrderForm } from '../clinical/LabOrderForm';
+import { PatientSearch } from '../common/PatientSearch';
 import { LabWorklist } from './LabWorklist';
 import { ResultValidation } from './ResultValidation';
 import { SampleCollection } from './SampleCollection';
@@ -62,6 +66,8 @@ export function LabDashboard(): JSX.Element {
     pendingValidation: 0,
     averageTat: '-',
   });
+  const [newOrderModalOpened, { open: openNewOrderModal, close: closeNewOrderModal }] = useDisclosure(false);
+  const [selectedPatient, setSelectedPatient] = useState<Patient | null>(null);
 
   // Load lab orders
   const loadOrders = useCallback(async () => {
@@ -167,6 +173,17 @@ export function LabDashboard(): JSX.Element {
   const handleOrderUpdate = useCallback(() => {
     loadOrders();
   }, [loadOrders]);
+
+  const handleNewOrderSuccess = useCallback(() => {
+    closeNewOrderModal();
+    setSelectedPatient(null);
+    loadOrders();
+  }, [closeNewOrderModal, loadOrders]);
+
+  const handleOpenNewOrder = useCallback(() => {
+    setSelectedPatient(null);
+    openNewOrderModal();
+  }, [openNewOrderModal]);
 
   return (
     <Stack gap="lg">
@@ -314,6 +331,7 @@ export function LabDashboard(): JSX.Element {
                   orders={categorizedOrders.newOrders}
                   loading={loading}
                   onUpdate={handleOrderUpdate}
+                  onNewOrder={handleOpenNewOrder}
                   showActions
                 />
               </Tabs.Panel>
@@ -346,6 +364,28 @@ export function LabDashboard(): JSX.Element {
           </Card>
         </Grid.Col>
       </Grid>
+
+      <Modal
+        opened={newOrderModalOpened}
+        onClose={closeNewOrderModal}
+        title="New Lab Order"
+        size="xl"
+      >
+        {!selectedPatient ? (
+          <Stack gap="md">
+            <Text size="sm" c="dimmed">
+              Search and select a patient to create a lab order
+            </Text>
+            <PatientSearch onSelect={setSelectedPatient} />
+          </Stack>
+        ) : (
+          <LabOrderForm
+            patient={selectedPatient}
+            onSuccess={handleNewOrderSuccess}
+            onCancel={() => setSelectedPatient(null)}
+          />
+        )}
+      </Modal>
     </Stack>
   );
 }

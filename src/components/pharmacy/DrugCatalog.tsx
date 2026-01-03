@@ -32,6 +32,7 @@ import {
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
+import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
@@ -161,21 +162,12 @@ export function DrugCatalog(): JSX.Element {
     setSelectedMedication(medication);
     setIsEditing(true);
 
-    const priceExt = medication.extension?.find(
-      (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/unit-price'
-    );
-    const reorderExt = medication.extension?.find(
-      (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/reorder-level'
-    );
-    const categoryExt = medication.extension?.find(
-      (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/drug-category'
-    );
-    const genericExt = medication.extension?.find(
-      (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/generic-name'
-    );
-    const brandExt = medication.extension?.find(
-      (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/brand-names'
-    );
+    const priceExt = medication.extension?.find((e) => e.url === FHIR_EXTENSIONS.MEDICATION_UNIT_PRICE);
+    const reorderExt = medication.extension?.find((e) => e.url === FHIR_EXTENSIONS.REORDER_LEVEL);
+    const categoryExt = medication.extension?.find((e) => e.url === FHIR_EXTENSIONS.MEDICATION_CATEGORY);
+    const genericExt = medication.extension?.find((e) => e.url === FHIR_EXTENSIONS.MEDICATION_GENERIC_NAME);
+    const brandExt = medication.extension?.find((e) => e.url === FHIR_EXTENSIONS.MEDICATION_BRAND_NAMES);
+    const descExt = medication.extension?.find((e) => e.url === FHIR_EXTENSIONS.MEDICATION_DESCRIPTION);
 
     setFormData({
       name: medication.code?.text || medication.code?.coding?.[0]?.display || '',
@@ -186,9 +178,7 @@ export function DrugCatalog(): JSX.Element {
       category: categoryExt?.valueString || 'other',
       unitPrice: priceExt?.valueMoney?.value || 0,
       reorderLevel: reorderExt?.valueInteger || 50,
-      description: medication.extension?.find(
-        (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/description'
-      )?.valueString || '',
+      description: descExt?.valueString || '',
       isActive: medication.status !== 'inactive',
     });
 
@@ -238,44 +228,17 @@ export function DrugCatalog(): JSX.Element {
             }
           : undefined,
         extension: [
-          {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/unit-price',
-            valueMoney: {
-              value: formData.unitPrice,
-              currency: 'NGN',
-            },
-          },
-          {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/reorder-level',
-            valueInteger: formData.reorderLevel,
-          },
-          {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/drug-category',
-            valueString: formData.category,
-          },
+          { url: FHIR_EXTENSIONS.MEDICATION_UNIT_PRICE, valueMoney: { value: formData.unitPrice, currency: 'NGN' } },
+          { url: FHIR_EXTENSIONS.REORDER_LEVEL, valueInteger: formData.reorderLevel },
+          { url: FHIR_EXTENSIONS.MEDICATION_CATEGORY, valueString: formData.category },
           ...(formData.genericName
-            ? [
-                {
-                  url: 'https://nigeria-emr.com/fhir/StructureDefinition/generic-name',
-                  valueString: formData.genericName,
-                },
-              ]
+            ? [{ url: FHIR_EXTENSIONS.MEDICATION_GENERIC_NAME, valueString: formData.genericName }]
             : []),
           ...(formData.brandNames
-            ? [
-                {
-                  url: 'https://nigeria-emr.com/fhir/StructureDefinition/brand-names',
-                  valueString: formData.brandNames,
-                },
-              ]
+            ? [{ url: FHIR_EXTENSIONS.MEDICATION_BRAND_NAMES, valueString: formData.brandNames }]
             : []),
           ...(formData.description
-            ? [
-                {
-                  url: 'https://nigeria-emr.com/fhir/StructureDefinition/description',
-                  valueString: formData.description,
-                },
-              ]
+            ? [{ url: FHIR_EXTENSIONS.MEDICATION_DESCRIPTION, valueString: formData.description }]
             : []),
         ],
       };
@@ -366,9 +329,7 @@ export function DrugCatalog(): JSX.Element {
         key: 'price',
         label: 'Unit Price',
         render: (med) => {
-          const price = med.extension?.find(
-            (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/unit-price'
-          )?.valueMoney?.value;
+          const price = med.extension?.find((e) => e.url === FHIR_EXTENSIONS.MEDICATION_UNIT_PRICE)?.valueMoney?.value;
           return <Text size="sm">₦{(price || 0).toLocaleString()}</Text>;
         },
       },

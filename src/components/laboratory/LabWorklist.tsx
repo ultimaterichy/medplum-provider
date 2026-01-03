@@ -43,16 +43,12 @@ export interface OrderWithDetails {
 }
 
 export interface LabWorklistProps {
-  /** List of lab orders to display */
   readonly orders: OrderWithDetails[];
-  /** Whether data is loading */
   readonly loading?: boolean;
-  /** Callback when order is updated */
   readonly onUpdate?: () => void;
-  /** Whether to show action buttons */
   readonly showActions?: boolean;
-  /** Whether to show result entry button */
   readonly showResults?: boolean;
+  readonly onNewOrder?: () => void;
 }
 
 const PRIORITY_COLORS: Record<string, string> = {
@@ -70,7 +66,7 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export function LabWorklist(props: LabWorklistProps): JSX.Element {
-  const { orders, loading, onUpdate, showActions, showResults } = props;
+  const { orders, loading, onUpdate, showActions, showResults, onNewOrder } = props;
   const medplum = useMedplum();
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -291,6 +287,8 @@ export function LabWorklist(props: LabWorklistProps): JSX.Element {
         data={filteredOrders}
         columns={columns}
         keyExtractor={(item) => item.order.id!}
+        onNewClick={onNewOrder}
+        newButtonLabel="New..."
         onRefresh={onUpdate}
         emptyMessage="No orders in this queue"
         renderRowActions={

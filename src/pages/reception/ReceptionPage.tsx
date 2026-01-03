@@ -1,34 +1,29 @@
 // SPDX-FileCopyrightText: Copyright Orangebot, Inc. and Medplum contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { Box, Button, Card, Group, Stack, Tabs, Text, Title } from '@mantine/core';
-import { IconCalendarPlus, IconClipboardCheck, IconListNumbers, IconUserPlus } from '@tabler/icons-react';
+import { Box, Tabs, Title } from '@mantine/core';
+import { IconCalendarPlus, IconClipboardCheck, IconHeartbeat, IconListNumbers } from '@tabler/icons-react';
 import { useCallback } from 'react';
 import type { JSX } from 'react';
-import { useNavigate, useSearchParams } from 'react-router';
+import { useSearchParams } from 'react-router';
 import { AppointmentBooking } from '../../components/reception/AppointmentBooking';
 import { PatientCheckIn } from '../../components/reception/PatientCheckIn';
 import { QueueDisplay } from '../../components/reception/QueueDisplay';
+import { VitalsStation } from '../../components/reception/VitalsStation';
 
-type ReceptionTab = 'register' | 'booking' | 'checkin' | 'queue';
+type ReceptionTab = 'booking' | 'checkin' | 'vitals' | 'queue';
 
 export function ReceptionPage(): JSX.Element {
-  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const activeTab = (searchParams.get('tab') as ReceptionTab) || 'checkin';
+  const activeTab = (searchParams.get('tab') as ReceptionTab) || 'booking';
 
   const handleTabChange = useCallback(
     (value: string | null) => {
       if (value) {
-        if (value === 'register') {
-          // Redirect to the main patient registration form
-          navigate('/Patient/new');
-          return;
-        }
         setSearchParams({ tab: value });
       }
     },
-    [navigate, setSearchParams]
+    [setSearchParams]
   );
 
   const handleBookingSuccess = useCallback(() => {
@@ -44,43 +39,30 @@ export function ReceptionPage(): JSX.Element {
 
       <Tabs value={activeTab} onChange={handleTabChange}>
         <Tabs.List mb="md">
-          <Tabs.Tab value="register" leftSection={<IconUserPlus size={16} />}>
-            New Patient
+          <Tabs.Tab value="booking" leftSection={<IconCalendarPlus size={16} />}>
+            Appointment Booking
           </Tabs.Tab>
           <Tabs.Tab value="checkin" leftSection={<IconClipboardCheck size={16} />}>
             Patient Check-In
           </Tabs.Tab>
-          <Tabs.Tab value="booking" leftSection={<IconCalendarPlus size={16} />}>
-            Appointment Booking
+          <Tabs.Tab value="vitals" leftSection={<IconHeartbeat size={16} />}>
+            Vitals Station
           </Tabs.Tab>
           <Tabs.Tab value="queue" leftSection={<IconListNumbers size={16} />}>
             Queue Display
           </Tabs.Tab>
         </Tabs.List>
 
-        <Tabs.Panel value="register">
-          <Card withBorder padding="lg">
-            <Stack gap="md">
-              <Title order={4}>Register New Patient</Title>
-              <Text c="dimmed">
-                Click the button below to open the patient registration form. After registration, return here for
-                check-in and appointment booking.
-              </Text>
-              <Group>
-                <Button leftSection={<IconUserPlus size={16} />} onClick={() => navigate('/Patient/new')}>
-                  Open Registration Form
-                </Button>
-              </Group>
-            </Stack>
-          </Card>
+        <Tabs.Panel value="booking">
+          <AppointmentBooking onSuccess={handleBookingSuccess} />
         </Tabs.Panel>
 
         <Tabs.Panel value="checkin">
           <PatientCheckIn />
         </Tabs.Panel>
 
-        <Tabs.Panel value="booking">
-          <AppointmentBooking onSuccess={handleBookingSuccess} />
+        <Tabs.Panel value="vitals">
+          <VitalsStation />
         </Tabs.Panel>
 
         <Tabs.Panel value="queue">

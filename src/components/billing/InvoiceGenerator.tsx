@@ -276,13 +276,109 @@ export function InvoiceGenerator(props: InvoiceGeneratorProps): JSX.Element {
     }
   }, [selectedPatient, selectedCharges, unbilledCharges, invoiceTotal, generateInvoiceNumber, medplum, closeCreateModal, loadInvoices, onUpdate]);
 
-  const handlePrintInvoice = useCallback((invoice: InvoiceWithDetails) => {
-    notifications.show({
-      title: 'Printing Invoice',
-      message: `Invoice ${invoice.invoice.identifier?.[0]?.value} sent to printer`,
-      color: 'blue',
-      icon: <IconPrinter size={16} />,
-    });
+  const handlePrintInvoice = useCallback((invoiceData: InvoiceWithDetails) => {
+    const invoiceNumber = invoiceData.invoice.identifier?.[0]?.value || invoiceData.invoice.id?.slice(0, 8) || 'N/A';
+    const patientName = invoiceData.patient?.name?.[0] ? formatHumanName(invoiceData.patient.name[0]) : 'Unknown';
+    const invoiceDate = invoiceData.invoice.date ? formatDate(invoiceData.invoice.date) : '-';
+    const totalAmount = invoiceData.invoice.totalNet?.value || 0;
+    const status = invoiceData.invoice.status === 'balanced' ? 'PAID' : 'UNPAID';
+
+    const lineItemsHtml = invoiceData.lineItems
+      .map((item, index) => {
+        const description = item.code?.text || item.code?.coding?.[0]?.display || 'Service';
+        const amount = item.priceOverride?.value || 0;
+        const qty = item.quantity?.value || 1;
+        return `
+          <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${index + 1}</td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee;">${description}</td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: center;">${qty}</td>
+            <td style="padding: 8px; border-bottom: 1px solid #eee; text-align: right;">₦${amount.toLocaleString()}</td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    const html = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <title>Invoice ${invoiceNumber}</title>
+        <style>
+          body { font-family: Arial, sans-serif; margin: 0; padding: 20px; color: #333; }
+          .header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 30px; }
+          .logo { font-size: 24px; font-weight: bold; color: #228be6; }
+          .invoice-title { font-size: 28px; color: #666; }
+          .invoice-meta { text-align: right; }
+          .invoice-meta p { margin: 4px 0; }
+          .status { display: inline-block; padding: 4px 12px; border-radius: 4px; font-weight: bold; }
+          .status.paid { background: #d3f9d8; color: #2b8a3e; }
+          .status.unpaid { background: #ffe8cc; color: #d9480f; }
+          .patient-info { background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+          .patient-info h3 { margin: 0 0 10px 0; font-size: 14px; color: #666; }
+          table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+          th { background: #228be6; color: white; padding: 10px; text-align: left; }
+          th:nth-child(3), th:nth-child(4) { text-align: center; }
+          th:last-child { text-align: right; }
+          .total-row { background: #f8f9fa; }
+          .total-row td { padding: 12px 8px; font-weight: bold; font-size: 16px; }
+          .footer { margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #666; font-size: 12px; }
+          @media print { body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+        </style>
+      </head>
+      <body>
+        <div class="header">
+          <div>
+            <div class="logo">Medical Center</div>
+            <p style="margin: 5px 0; color: #666;">Healthcare Services</p>
+          </div>
+          <div class="invoice-meta">
+            <div class="invoice-title">INVOICE</div>
+            <p><strong>Invoice #:</strong> ${invoiceNumber}</p>
+            <p><strong>Date:</strong> ${invoiceDate}</p>
+            <p><span class="status ${status.toLowerCase()}">${status}</span></p>
+          </div>
+        </div>
+
+        <div class="patient-info">
+          <h3>BILL TO</h3>
+          <p style="margin: 0; font-size: 16px; font-weight: 500;">${patientName}</p>
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th>Description</th>
+              <th style="width: 80px;">Qty</th>
+              <th style="width: 120px;">Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${lineItemsHtml || '<tr><td colspan="4" style="padding: 20px; text-align: center; color: #666;">No line items</td></tr>'}
+            <tr class="total-row">
+              <td colspan="3" style="text-align: right; padding-right: 20px;">TOTAL:</td>
+              <td style="text-align: right;">₦${totalAmount.toLocaleString()}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="footer">
+          <p>Thank you for choosing our services</p>
+          <p>Generated on ${new Date().toLocaleString()}</p>
+        </div>
+      </body>
+      </html>
+    `;
+
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.write(html);
+      printWindow.document.close();
+      printWindow.onload = () => {
+        printWindow.print();
+      };
+    }
   }, []);
 
   const columns: DataTableColumn<InvoiceWithDetails>[] = useMemo(

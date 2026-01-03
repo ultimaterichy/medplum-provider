@@ -32,8 +32,23 @@ export const FHIR_EXTENSIONS = {
   LEVEL_OF_CONSCIOUSNESS: `${FHIR_EXTENSION_BASE}/level-of-consciousness`,
 
   // Medications
-  MEDICATION_UNIT_PRICE: `${FHIR_EXTENSION_BASE}/medication-unit-price`,
-  MEDICATION_BRAND_NAMES: `${FHIR_EXTENSION_BASE}/medication-brand-names`,
+  MEDICATION_UNIT_PRICE: `${FHIR_EXTENSION_BASE}/unit-price`,
+  MEDICATION_BRAND_NAMES: `${FHIR_EXTENSION_BASE}/brand-names`,
+  MEDICATION_GENERIC_NAME: `${FHIR_EXTENSION_BASE}/generic-name`,
+  MEDICATION_CATEGORY: `${FHIR_EXTENSION_BASE}/drug-category`,
+  MEDICATION_DESCRIPTION: `${FHIR_EXTENSION_BASE}/description`,
+
+  // Inventory
+  STOCK_QUANTITY: `${FHIR_EXTENSION_BASE}/stock-quantity`,
+  REORDER_LEVEL: `${FHIR_EXTENSION_BASE}/reorder-level`,
+  BATCH_NUMBER: `${FHIR_EXTENSION_BASE}/batch-number`,
+  EXPIRY_DATE: `${FHIR_EXTENSION_BASE}/expiry-date`,
+  LOT_NUMBER: `${FHIR_EXTENSION_BASE}/lot-number`,
+
+  // Dispensing
+  PAYMENT_METHOD: `${FHIR_EXTENSION_BASE}/payment-method`,
+  AMOUNT_PAID: `${FHIR_EXTENSION_BASE}/amount-paid`,
+  COUNSELING_PROVIDED: `${FHIR_EXTENSION_BASE}/counseling-provided`,
 
   // Services
   SERVICE_PRICE: `${FHIR_EXTENSION_BASE}/service-price`,

@@ -24,6 +24,7 @@ import { IconCheck, IconRadioactive, IconSearch, IconTrash } from '@tabler/icons
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
+import { createChargeItemFromServiceRequest } from '../../utils/chargeitems';
 import { showErrorNotification } from '../../utils/notifications';
 
 export interface ImagingOrderFormProps {
@@ -118,7 +119,7 @@ function getServicePrice(definition: ActivityDefinition): number | undefined {
 
 function isImagingStudy(definition: ActivityDefinition): boolean {
   return definition.topic?.some(
-    (t) => t.coding?.some((c) => c.system === SERVICE_CATEGORY_SYSTEM && c.code === 'imaging')
+    (t) => t.coding?.some((c) => c.system === SERVICE_CATEGORY_SYSTEM && c.code === 'radiology')
   ) ?? false;
 }
 
@@ -155,8 +156,8 @@ export function ImagingOrderForm(props: ImagingOrderFormProps): JSX.Element {
   const [searchTerm, setSearchTerm] = useState('');
   const [globalPriority, setGlobalPriority] = useState<ImagingPriority>('routine');
   const [globalNotes, setGlobalNotes] = useState('');
+  const [existingOrders, setExistingOrders] = useState<ServiceRequest[]>([]);
 
-  // Load available imaging studies
   useEffect(() => {
     medplum
       .searchResources('ActivityDefinition', { status: 'active', _count: '200' })
@@ -174,6 +175,39 @@ export function ImagingOrderForm(props: ImagingOrderFormProps): JSX.Element {
       })
       .catch((err) => showErrorNotification(err));
   }, [medplum]);
+
+  useEffect(() => {
+    if (!encounter?.id) return;
+    medplum
+      .searchResources('ServiceRequest', {
+        encounter: `Encounter/${encounter.id}`,
+        category: `${SERVICE_CATEGORY_SYSTEM}|radiology`,
+        _sort: '-_lastUpdated',
+        _count: '50',
+      })
+      .then(setExistingOrders)
+      .catch(showErrorNotification);
+  }, [medplum, encounter?.id]);
+
+  const handleCancelOrder = useCallback(
+    async (order: ServiceRequest) => {
+      try {
+        const updated = await medplum.updateResource<ServiceRequest>({
+          ...order,
+          status: 'revoked',
+        });
+        setExistingOrders((prev) => prev.map((o) => (o.id === updated.id ? updated : o)));
+        notifications.show({
+          title: 'Imaging Order Cancelled',
+          message: 'The imaging order has been cancelled',
+          color: 'orange',
+        });
+      } catch (error) {
+        showErrorNotification(error);
+      }
+    },
+    [medplum]
+  );
 
   // Filter imaging studies based on search
   const filteredStudies = useMemo(() => {
@@ -302,8 +336,8 @@ export function ImagingOrderForm(props: ImagingOrderFormProps): JSX.Element {
               coding: [
                 {
                   system: SERVICE_CATEGORY_SYSTEM,
-                  code: 'imaging',
-                  display: 'Imaging',
+                  code: 'radiology',
+                  display: 'Radiology',
                 },
               ],
             },
@@ -323,7 +357,16 @@ export function ImagingOrderForm(props: ImagingOrderFormProps): JSX.Element {
 
         const created = await medplum.createResource(serviceRequest);
         orders.push(created);
+
+        // Auto-create ChargeItem for billing
+        const unitPrice = getServicePrice(item.study) || 0;
+        if (unitPrice > 0) {
+          await createChargeItemFromServiceRequest(medplum, patient, encounter, created, unitPrice);
+        }
       }
+
+      setExistingOrders((prev) => [...orders, ...prev]);
+      setItems([createEmptyItem()]);
 
       notifications.show({
         title: 'Imaging Orders Placed',
@@ -357,7 +400,56 @@ export function ImagingOrderForm(props: ImagingOrderFormProps): JSX.Element {
           )}
         </Group>
 
-        {/* Global Options */}
+        {existingOrders.length > 0 && (
+          <Card withBorder padding="sm" bg="gray.0">
+            <Stack gap="xs">
+              <Text fw={500} size="sm">
+                Existing Imaging Orders ({existingOrders.filter((o) => o.status === 'active').length} active)
+              </Text>
+              <Table striped highlightOnHover>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>Study</Table.Th>
+                    <Table.Th>Priority</Table.Th>
+                    <Table.Th>Status</Table.Th>
+                    <Table.Th>Action</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {existingOrders.map((order) => {
+                    const studyName = order.code?.text || order.code?.coding?.[0]?.display || 'Unknown';
+                    return (
+                      <Table.Tr key={order.id} opacity={order.status === 'revoked' ? 0.5 : 1}>
+                        <Table.Td>{studyName}</Table.Td>
+                        <Table.Td>
+                          <Badge size="sm" variant="light">
+                            {order.priority || 'routine'}
+                          </Badge>
+                        </Table.Td>
+                        <Table.Td>
+                          <Badge
+                            size="sm"
+                            color={order.status === 'active' ? 'green' : order.status === 'revoked' ? 'red' : 'gray'}
+                          >
+                            {order.status}
+                          </Badge>
+                        </Table.Td>
+                        <Table.Td>
+                          {order.status === 'active' && (
+                            <Button size="xs" variant="subtle" color="red" onClick={() => handleCancelOrder(order)}>
+                              Cancel
+                            </Button>
+                          )}
+                        </Table.Td>
+                      </Table.Tr>
+                    );
+                  })}
+                </Table.Tbody>
+              </Table>
+            </Stack>
+          </Card>
+        )}
+
         <Group grow>
           <NativeSelect
             label="Default Priority"
@@ -366,8 +458,6 @@ export function ImagingOrderForm(props: ImagingOrderFormProps): JSX.Element {
             data={PRIORITY_OPTIONS}
           />
         </Group>
-
-        {/* Search and Select Studies */}
         <Card withBorder padding="sm">
           <Stack gap="sm">
             <TextInput

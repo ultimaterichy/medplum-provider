@@ -29,6 +29,7 @@ import {
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
+import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
@@ -50,9 +51,20 @@ export function DrugInventory(): JSX.Element {
   const [stockFilter, setStockFilter] = useState<string>('all');
   const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
   const [adjustModalOpened, { open: openAdjustModal, close: closeAdjustModal }] = useDisclosure(false);
+  const [newMedModalOpened, { open: openNewMedModal, close: closeNewMedModal }] = useDisclosure(false);
   const [adjustQuantity, setAdjustQuantity] = useState<number>(0);
   const [adjustReason, setAdjustReason] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [newMedForm, setNewMedForm] = useState({
+    name: '',
+    form: '',
+    strength: '',
+    stockQuantity: 0,
+    reorderLevel: 50,
+    unitPrice: 0,
+    batchNumber: '',
+    expiryDate: '',
+  });
 
   const loadInventory = useCallback(async () => {
     setLoading(true);
@@ -63,21 +75,11 @@ export function DrugInventory(): JSX.Element {
       });
 
       const inventoryItems: InventoryItem[] = medications.map((med) => {
-        const stockExt = med.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/stock-quantity'
-        );
-        const reorderExt = med.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/reorder-level'
-        );
-        const priceExt = med.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/unit-price'
-        );
-        const expiryExt = med.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/expiry-date'
-        );
-        const batchExt = med.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/batch-number'
-        );
+        const stockExt = med.extension?.find((e) => e.url === FHIR_EXTENSIONS.STOCK_QUANTITY);
+        const reorderExt = med.extension?.find((e) => e.url === FHIR_EXTENSIONS.REORDER_LEVEL);
+        const priceExt = med.extension?.find((e) => e.url === FHIR_EXTENSIONS.MEDICATION_UNIT_PRICE);
+        const expiryExt = med.extension?.find((e) => e.url === FHIR_EXTENSIONS.EXPIRY_DATE);
+        const batchExt = med.extension?.find((e) => e.url === FHIR_EXTENSIONS.BATCH_NUMBER);
 
         return {
           medication: med,
@@ -172,11 +174,11 @@ export function DrugInventory(): JSX.Element {
       const newQuantity = selectedItem.stockQuantity + adjustQuantity;
 
       const updatedExtensions = selectedItem.medication.extension?.filter(
-        (e) => e.url !== 'https://nigeria-emr.com/fhir/StructureDefinition/stock-quantity'
+        (e) => e.url !== FHIR_EXTENSIONS.STOCK_QUANTITY
       ) || [];
 
       updatedExtensions.push({
-        url: 'https://nigeria-emr.com/fhir/StructureDefinition/stock-quantity',
+        url: FHIR_EXTENSIONS.STOCK_QUANTITY,
         valueInteger: Math.max(0, newQuantity),
       });
 
@@ -199,6 +201,76 @@ export function DrugInventory(): JSX.Element {
       setProcessing(false);
     }
   }, [selectedItem, adjustQuantity, adjustReason, medplum, closeAdjustModal, loadInventory]);
+
+  const handleCreateMedication = useCallback(async () => {
+    if (!newMedForm.name) {
+      notifications.show({
+        title: 'Validation Error',
+        message: 'Medication name is required',
+        color: 'red',
+      });
+      return;
+    }
+
+    setProcessing(true);
+    try {
+      const medication: Medication = {
+        resourceType: 'Medication',
+        status: 'active',
+        code: {
+          text: newMedForm.name,
+          coding: [
+            {
+              system: 'https://nigeria-emr.com/medications',
+              code: newMedForm.name.toLowerCase().replace(/\s+/g, '-'),
+              display: newMedForm.name,
+            },
+          ],
+        },
+        form: newMedForm.form
+          ? {
+              text: newMedForm.form,
+            }
+          : undefined,
+        extension: [
+          { url: FHIR_EXTENSIONS.STOCK_QUANTITY, valueInteger: newMedForm.stockQuantity },
+          { url: FHIR_EXTENSIONS.REORDER_LEVEL, valueInteger: newMedForm.reorderLevel },
+          { url: FHIR_EXTENSIONS.MEDICATION_UNIT_PRICE, valueMoney: { value: newMedForm.unitPrice, currency: 'NGN' } },
+          ...(newMedForm.batchNumber
+            ? [{ url: FHIR_EXTENSIONS.BATCH_NUMBER, valueString: newMedForm.batchNumber }]
+            : []),
+          ...(newMedForm.expiryDate
+            ? [{ url: FHIR_EXTENSIONS.EXPIRY_DATE, valueDate: newMedForm.expiryDate }]
+            : []),
+        ],
+      };
+
+      await medplum.createResource(medication);
+
+      notifications.show({
+        title: 'Medication Added',
+        message: `${newMedForm.name} has been added to inventory`,
+        color: 'green',
+      });
+
+      closeNewMedModal();
+      setNewMedForm({
+        name: '',
+        form: '',
+        strength: '',
+        stockQuantity: 0,
+        reorderLevel: 50,
+        unitPrice: 0,
+        batchNumber: '',
+        expiryDate: '',
+      });
+      loadInventory();
+    } catch (error) {
+      showErrorNotification(error);
+    } finally {
+      setProcessing(false);
+    }
+  }, [newMedForm, medplum, closeNewMedModal, loadInventory]);
 
   const getStockStatus = (item: InventoryItem) => {
     if (item.stockQuantity === 0) {
@@ -366,6 +438,8 @@ export function DrugInventory(): JSX.Element {
           data={filteredInventory}
           columns={columns}
           keyExtractor={(item) => item.medication.id || ''}
+          onNewClick={openNewMedModal}
+          newButtonLabel="Add Medication"
           onRefresh={loadInventory}
           emptyMessage="No medications found"
           actionsColumnWidth={80}
@@ -427,6 +501,91 @@ export function DrugInventory(): JSX.Element {
             </Group>
           </Stack>
         )}
+      </Modal>
+
+      <Modal opened={newMedModalOpened} onClose={closeNewMedModal} title="Add New Medication" size="lg">
+        <Stack gap="md">
+          <TextInput
+            label="Medication Name"
+            placeholder="e.g., Paracetamol 500mg"
+            value={newMedForm.name}
+            onChange={(e) => setNewMedForm({ ...newMedForm, name: e.target.value })}
+            required
+          />
+
+          <Group grow>
+            <NativeSelect
+              label="Form"
+              value={newMedForm.form}
+              onChange={(e) => setNewMedForm({ ...newMedForm, form: e.target.value })}
+              data={[
+                { value: '', label: 'Select form...' },
+                { value: 'Tablet', label: 'Tablet' },
+                { value: 'Capsule', label: 'Capsule' },
+                { value: 'Syrup', label: 'Syrup' },
+                { value: 'Injection', label: 'Injection' },
+                { value: 'Cream', label: 'Cream' },
+                { value: 'Ointment', label: 'Ointment' },
+                { value: 'Drops', label: 'Drops' },
+                { value: 'Inhaler', label: 'Inhaler' },
+                { value: 'Suspension', label: 'Suspension' },
+              ]}
+            />
+            <TextInput
+              label="Strength"
+              placeholder="e.g., 500mg"
+              value={newMedForm.strength}
+              onChange={(e) => setNewMedForm({ ...newMedForm, strength: e.target.value })}
+            />
+          </Group>
+
+          <Group grow>
+            <NumberInput
+              label="Initial Stock Quantity"
+              value={newMedForm.stockQuantity}
+              onChange={(val) => setNewMedForm({ ...newMedForm, stockQuantity: typeof val === 'number' ? val : 0 })}
+              min={0}
+            />
+            <NumberInput
+              label="Reorder Level"
+              value={newMedForm.reorderLevel}
+              onChange={(val) => setNewMedForm({ ...newMedForm, reorderLevel: typeof val === 'number' ? val : 50 })}
+              min={0}
+            />
+          </Group>
+
+          <NumberInput
+            label="Unit Price (₦)"
+            value={newMedForm.unitPrice}
+            onChange={(val) => setNewMedForm({ ...newMedForm, unitPrice: typeof val === 'number' ? val : 0 })}
+            min={0}
+            leftSection="₦"
+          />
+
+          <Group grow>
+            <TextInput
+              label="Batch Number"
+              placeholder="e.g., BTH-2024-001"
+              value={newMedForm.batchNumber}
+              onChange={(e) => setNewMedForm({ ...newMedForm, batchNumber: e.target.value })}
+            />
+            <TextInput
+              label="Expiry Date"
+              type="date"
+              value={newMedForm.expiryDate}
+              onChange={(e) => setNewMedForm({ ...newMedForm, expiryDate: e.target.value })}
+            />
+          </Group>
+
+          <Group justify="flex-end" mt="md">
+            <Button variant="subtle" onClick={closeNewMedModal}>
+              Cancel
+            </Button>
+            <Button onClick={handleCreateMedication} loading={processing}>
+              Add Medication
+            </Button>
+          </Group>
+        </Stack>
       </Modal>
     </>
   );

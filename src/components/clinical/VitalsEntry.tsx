@@ -4,10 +4,13 @@
 import {
   Alert,
   Badge,
+  Box,
   Button,
   Card,
+  Divider,
   Group,
   NumberInput,
+  Paper,
   SegmentedControl,
   SimpleGrid,
   Stack,
@@ -372,229 +375,273 @@ export function VitalsEntry(props: VitalsEntryProps): JSX.Element {
           </Alert>
         )}
 
-        <SimpleGrid cols={compact ? 2 : 3}>
-          {/* Blood Pressure */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              Blood Pressure
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="Sys"
-                value={vitals.bloodPressureSystolic}
-                onChange={(val) => setVitals({ ...vitals, bloodPressureSystolic: val === '' ? undefined : Number(val) })}
-                min={50}
-                max={250}
-                size="sm"
-                style={{ width: 70 }}
-                styles={{
-                  input: {
-                    borderColor: getStatusColor(getVitalStatus(vitals.bloodPressureSystolic, VITAL_RANGES.systolic)) !== 'gray'
-                      ? `var(--mantine-color-${getStatusColor(getVitalStatus(vitals.bloodPressureSystolic, VITAL_RANGES.systolic))}-6)`
-                      : undefined,
-                  },
-                }}
-              />
-              <Text>/</Text>
-              <NumberInput
-                placeholder="Dia"
-                value={vitals.bloodPressureDiastolic}
-                onChange={(val) => setVitals({ ...vitals, bloodPressureDiastolic: val === '' ? undefined : Number(val) })}
-                min={30}
-                max={150}
-                size="sm"
-                style={{ width: 70 }}
-                styles={{
-                  input: {
-                    borderColor: getStatusColor(getVitalStatus(vitals.bloodPressureDiastolic, VITAL_RANGES.diastolic)) !== 'gray'
-                      ? `var(--mantine-color-${getStatusColor(getVitalStatus(vitals.bloodPressureDiastolic, VITAL_RANGES.diastolic))}-6)`
-                      : undefined,
-                  },
-                }}
-              />
-              <Text size="xs" c="dimmed">mmHg</Text>
-            </Group>
-          </Stack>
+        <Paper p="md" radius="md" bg="gray.0">
+          <Text size="xs" fw={600} c="dimmed" tt="uppercase" mb="sm">
+            Primary Vitals
+          </Text>
+          <SimpleGrid cols={compact ? 2 : 3} spacing="lg">
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                Blood Pressure
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap={4} wrap="nowrap">
+                  <NumberInput
+                    placeholder="120"
+                    value={vitals.bloodPressureSystolic}
+                    onChange={(val) => setVitals({ ...vitals, bloodPressureSystolic: val === '' ? undefined : Number(val) })}
+                    min={50}
+                    max={250}
+                    size="md"
+                    hideControls
+                    style={{ width: 55 }}
+                    styles={{
+                      input: {
+                        textAlign: 'center',
+                        fontWeight: 600,
+                        fontSize: 18,
+                        padding: 4,
+                        border: 'none',
+                        background: 'transparent',
+                        color: getStatusColor(getVitalStatus(vitals.bloodPressureSystolic, VITAL_RANGES.systolic)) !== 'gray'
+                          ? `var(--mantine-color-${getStatusColor(getVitalStatus(vitals.bloodPressureSystolic, VITAL_RANGES.systolic))}-6)`
+                          : undefined,
+                      },
+                    }}
+                  />
+                  <Text size="lg" fw={300} c="dimmed">/</Text>
+                  <NumberInput
+                    placeholder="80"
+                    value={vitals.bloodPressureDiastolic}
+                    onChange={(val) => setVitals({ ...vitals, bloodPressureDiastolic: val === '' ? undefined : Number(val) })}
+                    min={30}
+                    max={150}
+                    size="md"
+                    hideControls
+                    style={{ width: 50 }}
+                    styles={{
+                      input: {
+                        textAlign: 'center',
+                        fontWeight: 600,
+                        fontSize: 18,
+                        padding: 4,
+                        border: 'none',
+                        background: 'transparent',
+                        color: getStatusColor(getVitalStatus(vitals.bloodPressureDiastolic, VITAL_RANGES.diastolic)) !== 'gray'
+                          ? `var(--mantine-color-${getStatusColor(getVitalStatus(vitals.bloodPressureDiastolic, VITAL_RANGES.diastolic))}-6)`
+                          : undefined,
+                      },
+                    }}
+                  />
+                  <Text size="sm" c="dimmed" fw={500}>mmHg</Text>
+                </Group>
+              </Paper>
+            </Box>
 
-          {/* Temperature */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              Temperature
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="Temp"
-                value={vitals.temperature}
-                onChange={(val) => setVitals({ ...vitals, temperature: val === '' ? undefined : Number(val) })}
-                min={30}
-                max={45}
-                decimalScale={1}
-                size="sm"
-                style={{ width: 80 }}
-              />
-              <SegmentedControl
-                size="xs"
-                value={vitals.temperatureUnit}
-                onChange={(val) => setVitals({ ...vitals, temperatureUnit: val as 'C' | 'F' })}
-                data={[
-                  { label: '°C', value: 'C' },
-                  { label: '°F', value: 'F' },
-                ]}
-              />
-            </Group>
-          </Stack>
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                Heart Rate
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    placeholder="72"
+                    value={vitals.pulseRate}
+                    onChange={(val) => setVitals({ ...vitals, pulseRate: val === '' ? undefined : Number(val) })}
+                    min={20}
+                    max={250}
+                    size="md"
+                    hideControls
+                    style={{ width: 55 }}
+                    styles={{ input: { textAlign: 'center', fontWeight: 600, fontSize: 18, border: 'none', background: 'transparent', padding: 4 } }}
+                  />
+                  <Text size="sm" c="dimmed" fw={500}>bpm</Text>
+                </Group>
+              </Paper>
+            </Box>
 
-          {/* Pulse Rate */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              Pulse Rate
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="HR"
-                value={vitals.pulseRate}
-                onChange={(val) => setVitals({ ...vitals, pulseRate: val === '' ? undefined : Number(val) })}
-                min={20}
-                max={250}
-                size="sm"
-                style={{ width: 80 }}
-              />
-              <Text size="xs" c="dimmed">/min</Text>
-            </Group>
-          </Stack>
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                Temperature
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    placeholder="37.0"
+                    value={vitals.temperature}
+                    onChange={(val) => setVitals({ ...vitals, temperature: val === '' ? undefined : Number(val) })}
+                    min={30}
+                    max={45}
+                    decimalScale={1}
+                    size="md"
+                    hideControls
+                    style={{ width: 55 }}
+                    styles={{ input: { textAlign: 'center', fontWeight: 600, fontSize: 18, border: 'none', background: 'transparent', padding: 4 } }}
+                  />
+                  <SegmentedControl
+                    size="xs"
+                    value={vitals.temperatureUnit}
+                    onChange={(val) => setVitals({ ...vitals, temperatureUnit: val as 'C' | 'F' })}
+                    data={[{ label: '°C', value: 'C' }, { label: '°F', value: 'F' }]}
+                  />
+                </Group>
+              </Paper>
+            </Box>
 
-          {/* Respiratory Rate */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              Respiratory Rate
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="RR"
-                value={vitals.respiratoryRate}
-                onChange={(val) => setVitals({ ...vitals, respiratoryRate: val === '' ? undefined : Number(val) })}
-                min={4}
-                max={60}
-                size="sm"
-                style={{ width: 80 }}
-              />
-              <Text size="xs" c="dimmed">/min</Text>
-            </Group>
-          </Stack>
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                Respiratory Rate
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    placeholder="16"
+                    value={vitals.respiratoryRate}
+                    onChange={(val) => setVitals({ ...vitals, respiratoryRate: val === '' ? undefined : Number(val) })}
+                    min={4}
+                    max={60}
+                    size="md"
+                    hideControls
+                    style={{ width: 50 }}
+                    styles={{ input: { textAlign: 'center', fontWeight: 600, fontSize: 18, border: 'none', background: 'transparent', padding: 4 } }}
+                  />
+                  <Text size="sm" c="dimmed" fw={500}>/min</Text>
+                </Group>
+              </Paper>
+            </Box>
 
-          {/* Oxygen Saturation */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              SpO2
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="SpO2"
-                value={vitals.oxygenSaturation}
-                onChange={(val) => setVitals({ ...vitals, oxygenSaturation: val === '' ? undefined : Number(val) })}
-                min={50}
-                max={100}
-                size="sm"
-                style={{ width: 80 }}
-              />
-              <Text size="xs" c="dimmed">%</Text>
-            </Group>
-          </Stack>
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                SpO₂
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    placeholder="98"
+                    value={vitals.oxygenSaturation}
+                    onChange={(val) => setVitals({ ...vitals, oxygenSaturation: val === '' ? undefined : Number(val) })}
+                    min={50}
+                    max={100}
+                    size="md"
+                    hideControls
+                    style={{ width: 50 }}
+                    styles={{ input: { textAlign: 'center', fontWeight: 600, fontSize: 18, border: 'none', background: 'transparent', padding: 4 } }}
+                  />
+                  <Text size="sm" c="dimmed" fw={500}>%</Text>
+                </Group>
+              </Paper>
+            </Box>
 
-          {/* Pain Scale */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              Pain Scale
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="0-10"
-                value={vitals.painScale}
-                onChange={(val) => setVitals({ ...vitals, painScale: val === '' ? undefined : Number(val) })}
-                min={0}
-                max={10}
-                size="sm"
-                style={{ width: 80 }}
-              />
-              <Text size="xs" c="dimmed">/10</Text>
-            </Group>
-          </Stack>
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                Pain Scale
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    placeholder="0"
+                    value={vitals.painScale}
+                    onChange={(val) => setVitals({ ...vitals, painScale: val === '' ? undefined : Number(val) })}
+                    min={0}
+                    max={10}
+                    size="md"
+                    hideControls
+                    style={{ width: 40 }}
+                    styles={{ input: { textAlign: 'center', fontWeight: 600, fontSize: 18, border: 'none', background: 'transparent', padding: 4 } }}
+                  />
+                  <Text size="sm" c="dimmed" fw={500}>/ 10</Text>
+                </Group>
+              </Paper>
+            </Box>
+          </SimpleGrid>
+        </Paper>
 
-          {/* Weight */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              Weight
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="Wt"
-                value={vitals.weight}
-                onChange={(val) => setVitals({ ...vitals, weight: val === '' ? undefined : Number(val) })}
-                min={0}
-                max={500}
-                decimalScale={1}
-                size="sm"
-                style={{ width: 80 }}
-              />
-              <SegmentedControl
-                size="xs"
-                value={vitals.weightUnit}
-                onChange={(val) => setVitals({ ...vitals, weightUnit: val as 'kg' | 'lb' })}
-                data={[
-                  { label: 'kg', value: 'kg' },
-                  { label: 'lb', value: 'lb' },
-                ]}
-              />
-            </Group>
-          </Stack>
+        <Divider />
 
-          {/* Height */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              Height
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="Ht"
-                value={vitals.height}
-                onChange={(val) => setVitals({ ...vitals, height: val === '' ? undefined : Number(val) })}
-                min={0}
-                max={300}
-                decimalScale={1}
-                size="sm"
-                style={{ width: 80 }}
-              />
-              <SegmentedControl
-                size="xs"
-                value={vitals.heightUnit}
-                onChange={(val) => setVitals({ ...vitals, heightUnit: val as 'cm' | 'in' })}
-                data={[
-                  { label: 'cm', value: 'cm' },
-                  { label: 'in', value: 'in' },
-                ]}
-              />
-            </Group>
-          </Stack>
+        <Paper p="md" radius="md" bg="gray.0">
+          <Text size="xs" fw={600} c="dimmed" tt="uppercase" mb="sm">
+            Measurements
+          </Text>
+          <SimpleGrid cols={compact ? 2 : 3} spacing="lg">
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                Weight
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    placeholder="70"
+                    value={vitals.weight}
+                    onChange={(val) => setVitals({ ...vitals, weight: val === '' ? undefined : Number(val) })}
+                    min={0}
+                    max={500}
+                    decimalScale={1}
+                    size="md"
+                    hideControls
+                    style={{ width: 60 }}
+                    styles={{ input: { textAlign: 'center', fontWeight: 600, fontSize: 18, border: 'none', background: 'transparent', padding: 4 } }}
+                  />
+                  <SegmentedControl
+                    size="xs"
+                    value={vitals.weightUnit}
+                    onChange={(val) => setVitals({ ...vitals, weightUnit: val as 'kg' | 'lb' })}
+                    data={[{ label: 'kg', value: 'kg' }, { label: 'lb', value: 'lb' }]}
+                  />
+                </Group>
+              </Paper>
+            </Box>
 
-          {/* Blood Glucose */}
-          <Stack gap={4}>
-            <Text size="sm" fw={500}>
-              Blood Glucose
-            </Text>
-            <Group gap="xs">
-              <NumberInput
-                placeholder="BG"
-                value={vitals.bloodGlucose}
-                onChange={(val) => setVitals({ ...vitals, bloodGlucose: val === '' ? undefined : Number(val) })}
-                min={10}
-                max={800}
-                size="sm"
-                style={{ width: 80 }}
-              />
-              <Text size="xs" c="dimmed">mg/dL</Text>
-            </Group>
-          </Stack>
-        </SimpleGrid>
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                Height
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    placeholder="170"
+                    value={vitals.height}
+                    onChange={(val) => setVitals({ ...vitals, height: val === '' ? undefined : Number(val) })}
+                    min={0}
+                    max={300}
+                    decimalScale={1}
+                    size="md"
+                    hideControls
+                    style={{ width: 60 }}
+                    styles={{ input: { textAlign: 'center', fontWeight: 600, fontSize: 18, border: 'none', background: 'transparent', padding: 4 } }}
+                  />
+                  <SegmentedControl
+                    size="xs"
+                    value={vitals.heightUnit}
+                    onChange={(val) => setVitals({ ...vitals, heightUnit: val as 'cm' | 'in' })}
+                    data={[{ label: 'cm', value: 'cm' }, { label: 'in', value: 'in' }]}
+                  />
+                </Group>
+              </Paper>
+            </Box>
+
+            <Box>
+              <Text size="sm" fw={500} mb={6}>
+                Blood Glucose
+              </Text>
+              <Paper withBorder p="xs" radius="md" bg="white">
+                <Group gap="xs" wrap="nowrap">
+                  <NumberInput
+                    placeholder="100"
+                    value={vitals.bloodGlucose}
+                    onChange={(val) => setVitals({ ...vitals, bloodGlucose: val === '' ? undefined : Number(val) })}
+                    min={10}
+                    max={800}
+                    size="md"
+                    hideControls
+                    style={{ width: 60 }}
+                    styles={{ input: { textAlign: 'center', fontWeight: 600, fontSize: 18, border: 'none', background: 'transparent', padding: 4 } }}
+                  />
+                  <Text size="sm" c="dimmed" fw={500}>mg/dL</Text>
+                </Group>
+              </Paper>
+            </Box>
+          </SimpleGrid>
+        </Paper>
 
         {/* Actions */}
         <Group justify="flex-end" mt="md">
