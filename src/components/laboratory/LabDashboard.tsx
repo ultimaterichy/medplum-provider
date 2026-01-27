@@ -26,12 +26,14 @@ import {
   IconFlask,
   IconFlask2,
   IconDroplet,
+  IconHistory,
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { showErrorNotification } from '../../utils/notifications';
 import { LabOrderForm } from '../clinical/LabOrderForm';
 import { PatientSearch } from '../common/PatientSearch';
+import { LabHistory } from './LabHistory';
 import { LabWorklist } from './LabWorklist';
 import { ResultValidation } from './ResultValidation';
 import { SampleCollection } from './SampleCollection';
@@ -91,18 +93,21 @@ export function LabDashboard(): JSX.Element {
           const patientId = order.subject?.reference?.split('/')[1];
           const requesterId = order.requester?.reference?.split('/')[1];
 
-          const [patient, requester, specimens, reports] = await Promise.all([
+          const [patient, requester, reports] = await Promise.all([
             patientId ? medplum.readResource('Patient', patientId).catch(() => undefined) : undefined,
             requesterId ? medplum.readResource('Practitioner', requesterId).catch(() => undefined) : undefined,
-            medplum.searchResources('Specimen', {
-              request: getReferenceString(order),
-              _count: '1',
-            }),
             medplum.searchResources('DiagnosticReport', {
               'based-on': getReferenceString(order),
               _count: '1',
             }),
           ]);
+
+          const specimens = patientId
+            ? await medplum
+                .searchResources('Specimen', { subject: `Patient/${patientId}`, _count: '10' })
+                .then((specs) => specs.filter((s) => s.request?.some((r) => r.reference === getReferenceString(order))))
+                .catch(() => [])
+            : [];
 
           return {
             order,
@@ -142,7 +147,6 @@ export function LabDashboard(): JSX.Element {
     loadOrders();
   }, [loadOrders]);
 
-  // Categorize orders
   const categorizedOrders = useMemo(() => {
     const newOrders = orders.filter(
       (o) => o.order.status === 'active' && !o.specimen
@@ -151,7 +155,7 @@ export function LabDashboard(): JSX.Element {
       (o) => o.order.status === 'active' && !o.specimen
     );
     const inProcessing = orders.filter(
-      (o) => o.specimen && (!o.report || o.report.status === 'registered')
+      (o) => o.specimen && (!o.report || o.report.status === 'registered' || o.report.status === 'cancelled')
     );
     const pendingValidation = orders.filter(
       (o) => o.report?.status === 'preliminary'
@@ -312,9 +316,19 @@ export function LabDashboard(): JSX.Element {
                 </Tabs.Tab>
                 <Tabs.Tab value="collection" leftSection={<IconDroplet size={16} />}>
                   Sample Collection
+                  {categorizedOrders.pendingCollection.length > 0 && (
+                    <Badge size="xs" ml="xs" color="cyan">
+                      {categorizedOrders.pendingCollection.length}
+                    </Badge>
+                  )}
                 </Tabs.Tab>
                 <Tabs.Tab value="worklist" leftSection={<IconFlask size={16} />}>
                   Processing
+                  {categorizedOrders.inProcessing.length > 0 && (
+                    <Badge size="xs" ml="xs" color="yellow">
+                      {categorizedOrders.inProcessing.length}
+                    </Badge>
+                  )}
                 </Tabs.Tab>
                 <Tabs.Tab value="validation" leftSection={<IconCheck size={16} />}>
                   Validation
@@ -323,6 +337,9 @@ export function LabDashboard(): JSX.Element {
                       {categorizedOrders.pendingValidation.length}
                     </Badge>
                   )}
+                </Tabs.Tab>
+                <Tabs.Tab value="history" leftSection={<IconHistory size={16} />}>
+                  History
                 </Tabs.Tab>
               </Tabs.List>
 
@@ -359,6 +376,10 @@ export function LabDashboard(): JSX.Element {
                   loading={loading}
                   onUpdate={handleOrderUpdate}
                 />
+              </Tabs.Panel>
+
+              <Tabs.Panel value="history" pt="md">
+                <LabHistory />
               </Tabs.Panel>
             </Tabs>
           </Card>

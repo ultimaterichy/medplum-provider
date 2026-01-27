@@ -43,3 +43,5 @@ export type { QueueStatusBadgeProps } from './QueueStatusBadge';
 
 export { DataTable } from './DataTable';
 export type { DataTableColumn, DataTableProps } from './DataTable';
+
+export { RoleGuard } from './RoleGuard';

@@ -3,12 +3,7 @@
 import { Paper, Textarea, Select, Button, Group, Stack } from '@mantine/core';
 import { IconSend } from '@tabler/icons-react';
 import type { JSX } from 'react';
-
-const MODELS = [
-  { value: 'gpt-5', label: 'GPT-5' },
-  { value: 'gpt-4o', label: 'GPT-4o' },
-  { value: 'gpt-4o-mini', label: 'GPT-4o Mini' },
-];
+import { getDefaultModel, getModelsForSelect } from '../../config/ai-models';
 
 interface ChatInputProps {
   input: string;
@@ -69,22 +64,22 @@ export function ChatInput({
             <IconSend size={18} />
           </Button>
         </Group>
-        <Select
-          size="xs"
-          data={MODELS}
-          value={selectedModel}
-          onChange={(value) => onModelChange(value ?? 'gpt-5')}
-          w="120px"
-          withCheckIcon={false}
-          fw={500}
-          pr="md"
-          styles={{
-            input: {
-              fontSize: '12px',
-              cursor: 'pointer',
-            },
-          }}
-        />
+          <Select
+            size="xs"
+            data={getModelsForSelect()}
+            value={selectedModel}
+            onChange={(value) => onModelChange(value ?? getDefaultModel().id)}
+            w="140px"
+            withCheckIcon={false}
+            fw={500}
+            pr="md"
+            styles={{
+              input: {
+                fontSize: '12px',
+                cursor: 'pointer',
+              },
+            }}
+          />
       </Stack>
     </Paper>
   );

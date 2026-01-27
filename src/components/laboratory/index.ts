@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 export { LabDashboard } from './LabDashboard';
+export { LabHistory } from './LabHistory';
 export { LabInventory } from './LabInventory';
 export { LabWorklist } from './LabWorklist';
 export { ResultEntry } from './ResultEntry';

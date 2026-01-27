@@ -29,10 +29,13 @@ import {
   IconUrgent,
   IconUser,
   IconUserPlus,
+  IconVaccine,
+  IconVideo,
 } from '@tabler/icons-react';
 import type { JSX } from 'react';
 import { Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router';
+import { RoleGuard } from './components/common/RoleGuard';
 import { DoseSpotIcon } from './components/DoseSpotIcon';
 import { TaskDetailsModal } from './components/tasks/TaskDetailsModal';
 import { hasDoseSpotIdentifier } from './components/utils';
@@ -46,6 +49,7 @@ import { CommunicationTab } from './pages/patient/CommunicationTab';
 import { DoseSpotTab } from './pages/patient/DoseSpotTab';
 import { EditTab } from './pages/patient/EditTab';
 import { ExportTab } from './pages/patient/ExportTab';
+import { ImmunizationsTab } from './pages/patient/ImmunizationsTab';
 
 import { LabsPage } from './pages/patient/LabsPage';
 import { PatientPage } from './pages/patient/PatientPage';
@@ -72,6 +76,9 @@ import { ReceptionPage } from './pages/reception/ReceptionPage';
 import { TasksPage } from './pages/tasks/TasksPage';
 import { BillingPage } from './pages/billing/BillingPage';
 import { SettingsPage } from './pages/settings/SettingsPage';
+import { TelemedicinePage } from './pages/telemedicine/TelemedicinePage';
+import { VideoCallPage } from './pages/telemedicine/VideoCallPage';
+import { ImmunizationPage } from './pages/immunization/ImmunizationPage';
 
 export function App(): JSX.Element | null {
   const medplum = useMedplum();
@@ -136,6 +143,8 @@ export function App(): JSX.Element | null {
                   { icon: <IconPill />, label: 'Pharmacy', href: '/pharmacy' },
                   { icon: <IconRadar2 />, label: 'Radiology', href: '/radiology' },
                   { icon: <IconCurrencyNaira />, label: 'Billing', href: '/billing' },
+                  { icon: <IconVideo />, label: 'Telemedicine', href: '/telemedicine' },
+                  { icon: <IconVaccine />, label: 'Immunization', href: '/immunization' },
                   { icon: <IconSettings />, label: 'Admin', href: '/admin' },
                 ],
               },
@@ -198,6 +207,7 @@ export function App(): JSX.Element | null {
                 <Route path="Task" element={<TasksTab />} />
                 <Route path="Task/:taskId" element={<TasksTab />} />
                 {hasDoseSpot && <Route path="dosespot" element={<DoseSpotTab />} />}
+                <Route path="immunizations" element={<ImmunizationsTab />} />
                 <Route path="timeline" element={<TimelineTab />} />
                 <Route path="export" element={<ExportTab />} />
                 <Route path="ServiceRequest" element={<LabsPage />} />
@@ -225,15 +235,18 @@ export function App(): JSX.Element | null {
               <Route path="/signin" element={<SignInPage />} />
               <Route path="/dosespot" element={<DoseSpotTab />} />
               <Route path="/integrations" element={<IntegrationsPage />} />
-              <Route path="/dashboard" element={<DoctorDashboard />} />
-              <Route path="/inpatient" element={<InpatientPage />} />
-              <Route path="/reception" element={<ReceptionPage />} />
-              <Route path="/emergency" element={<EmergencyPage />} />
-              <Route path="/laboratory" element={<LaboratoryPage />} />
-              <Route path="/pharmacy" element={<PharmacyPage />} />
-              <Route path="/radiology" element={<RadiologyPage />} />
-              <Route path="/billing" element={<BillingPage />} />
-              <Route path="/admin" element={<AdminPage />} />
+              <Route path="/dashboard" element={<RoleGuard allowedRoles={['doctor', 'nurse']}><DoctorDashboard /></RoleGuard>} />
+              <Route path="/inpatient" element={<RoleGuard allowedRoles={['doctor', 'nurse']}><InpatientPage /></RoleGuard>} />
+              <Route path="/reception" element={<RoleGuard allowedRoles={['receptionist']}><ReceptionPage /></RoleGuard>} />
+              <Route path="/emergency" element={<RoleGuard allowedRoles={['doctor', 'nurse']}><EmergencyPage /></RoleGuard>} />
+              <Route path="/laboratory" element={<RoleGuard allowedRoles={['lab_technician']}><LaboratoryPage /></RoleGuard>} />
+              <Route path="/pharmacy" element={<RoleGuard allowedRoles={['pharmacist']}><PharmacyPage /></RoleGuard>} />
+              <Route path="/radiology" element={<RoleGuard allowedRoles={['radiologist']}><RadiologyPage /></RoleGuard>} />
+              <Route path="/billing" element={<RoleGuard allowedRoles={['billing_officer']}><BillingPage /></RoleGuard>} />
+              <Route path="/admin" element={<RoleGuard allowedRoles={['administrator']}><AdminPage /></RoleGuard>} />
+              <Route path="/telemedicine" element={<RoleGuard allowedRoles={['doctor', 'nurse']}><TelemedicinePage /></RoleGuard>} />
+              <Route path="/telemedicine/call/:appointmentId" element={<RoleGuard allowedRoles={['doctor', 'nurse']}><VideoCallPage /></RoleGuard>} />
+              <Route path="/immunization" element={<RoleGuard allowedRoles={['doctor', 'nurse']}><ImmunizationPage /></RoleGuard>} />
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/:resourceType" element={<SearchPage />} />
               <Route path="/:resourceType/new" element={<ResourceCreatePage />} />

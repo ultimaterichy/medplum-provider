@@ -6,6 +6,7 @@ import {
   Badge,
   Button,
   Card,
+  Container,
   Group,
   Loader,
   SimpleGrid,
@@ -429,9 +430,9 @@ export function DoctorDashboard(): JSX.Element {
     : 'Doctor';
 
   return (
-    <Stack gap="md">
-      {/* Header */}
-      <Card withBorder padding="lg" shadow="sm">
+    <Container fluid py="md">
+      <Stack gap="md">
+        <Card withBorder padding="lg" shadow="sm">
         <Group justify="space-between">
           <div>
             <Title order={3}>Doctor Dashboard</Title>
@@ -586,6 +587,7 @@ export function DoctorDashboard(): JSX.Element {
           </Tabs.Panel>
         </Tabs>
       </Card>
-    </Stack>
+      </Stack>
+    </Container>
   );
 }

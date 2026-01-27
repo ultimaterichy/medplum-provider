@@ -1,0 +1,684 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:vaccine-bcg",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "19",
+              "display": "BCG"
+            }
+          ],
+          "text": "BCG Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "birth"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "ID",
+                  "display": "Intradermal"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-opv",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "02",
+              "display": "OPV"
+            }
+          ],
+          "text": "Oral Polio Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385023001",
+              "display": "Oral drops"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "birth,6w,10w,14w"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "PO",
+                  "display": "Oral"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-ipv",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "10",
+              "display": "IPV"
+            }
+          ],
+          "text": "Inactivated Polio Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "14w"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-hepb",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "08",
+              "display": "Hep B, adolescent or pediatric"
+            }
+          ],
+          "text": "Hepatitis B Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "birth"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-penta",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "106",
+              "display": "DTaP, 5 pertussis antigens"
+            }
+          ],
+          "text": "Pentavalent Vaccine (DPT-HepB-Hib)"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "6w,10w,14w"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-pcv",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "133",
+              "display": "PCV13"
+            }
+          ],
+          "text": "Pneumococcal Conjugate Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "6w,10w,14w"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-rota",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "119",
+              "display": "Rotavirus, monovalent"
+            }
+          ],
+          "text": "Rotavirus Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385023001",
+              "display": "Oral drops"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "6w,10w,14w"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "PO",
+                  "display": "Oral"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-measles",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "05",
+              "display": "Measles"
+            }
+          ],
+          "text": "Measles Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "9m,15m"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "SC",
+                  "display": "Subcutaneous"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-yf",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "37",
+              "display": "Yellow fever"
+            }
+          ],
+          "text": "Yellow Fever Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "9m"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "SC",
+                  "display": "Subcutaneous"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-meninga",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "114",
+              "display": "MenACWY-D"
+            }
+          ],
+          "text": "Meningococcal A Conjugate Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "12m"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-hpv",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "137",
+              "display": "HPV, unspecified formulation"
+            }
+          ],
+          "text": "Human Papillomavirus Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "9y-14y"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-covid-pfizer",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "208",
+              "display": "COVID-19, mRNA, LNP-S, PF, 30 mcg/0.3 mL dose"
+            }
+          ],
+          "text": "COVID-19 Vaccine (Pfizer-BioNTech)"
+        },
+        "status": "active",
+        "manufacturer": {
+          "display": "Pfizer-BioNTech"
+        },
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "12y+"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-covid-astra",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "210",
+              "display": "COVID-19 vaccine, vector-nr, rS-ChAdOx1, PF, 0.5 mL"
+            }
+          ],
+          "text": "COVID-19 Vaccine (AstraZeneca)"
+        },
+        "status": "active",
+        "manufacturer": {
+          "display": "AstraZeneca"
+        },
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "18y+"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:vaccine-typhoid",
+      "resource": {
+        "resourceType": "Medication",
+        "code": {
+          "coding": [
+            {
+              "system": "http://hl7.org/fhir/sid/cvx",
+              "code": "25",
+              "display": "Typhoid, oral"
+            }
+          ],
+          "text": "Typhoid Vaccine"
+        },
+        "status": "active",
+        "form": {
+          "coding": [
+            {
+              "system": "http://snomed.info/sct",
+              "code": "385219001",
+              "display": "Injection solution"
+            }
+          ]
+        },
+        "extension": [
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-schedule-age",
+            "valueString": "2y+"
+          },
+          {
+            "url": "https://nigeria-emr.com/fhir/StructureDefinition/vaccine-route",
+            "valueCodeableConcept": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v3-RouteOfAdministration",
+                  "code": "IM",
+                  "display": "Intramuscular"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Medication"
+      }
+    }
+  ]
+}

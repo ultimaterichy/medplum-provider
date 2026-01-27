@@ -25,8 +25,10 @@ import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { createReference, formatDate, formatHumanName, getReferenceString } from '@medplum/core';
 import type {
+  ChargeItem,
   DiagnosticReport,
   ImagingStudy,
+  Invoice,
   Patient,
   Practitioner,
   ServiceRequest,
@@ -54,12 +56,22 @@ import type { DataTableColumn } from '../common/DataTable';
 
 const SERVICE_CATEGORY_SYSTEM = 'https://nigeria-emr.com/service-category';
 
+type PaymentStatus = 'unpaid' | 'invoiced' | 'paid' | 'no-charge';
+
+const PAYMENT_STATUS_CONFIG: Record<PaymentStatus, { label: string; color: string }> = {
+  paid: { label: 'Paid', color: 'green' },
+  invoiced: { label: 'Invoiced', color: 'yellow' },
+  unpaid: { label: 'Unpaid', color: 'red' },
+  'no-charge': { label: 'No Charge', color: 'gray' },
+};
+
 interface ImagingOrderWithDetails {
   order: ServiceRequest;
   patient?: Patient;
   requester?: Practitioner;
   study?: ImagingStudy;
   report?: DiagnosticReport;
+  paymentStatus: PaymentStatus;
 }
 
 interface RadiologyStats {
@@ -115,14 +127,53 @@ export function RadiologyWorklist(): JSX.Element {
       today.setHours(0, 0, 0, 0);
       const todayStr = today.toISOString().split('T')[0];
 
-      // Fetch imaging service requests
-      const serviceRequests = await medplum.searchResources('ServiceRequest', {
-        category: `${SERVICE_CATEGORY_SYSTEM}|radiology`,
-        _sort: '-_lastUpdated',
-        _count: '200',
-      });
+      const [serviceRequests, allChargeItems, allInvoices] = await Promise.all([
+        medplum.searchResources('ServiceRequest', {
+          category: `${SERVICE_CATEGORY_SYSTEM}|radiology`,
+          _sort: '-_lastUpdated',
+          _count: '200',
+        }),
+        medplum.searchResources('ChargeItem', { _count: '500' }),
+        medplum.searchResources('Invoice', { _count: '500' }),
+      ]);
 
-      // Fetch related resources
+      const chargeItemsByOrder = new Map<string, ChargeItem>();
+      for (const ci of allChargeItems) {
+        const orderRef = ci.supportingInformation?.[0]?.reference;
+        if (orderRef) {
+          chargeItemsByOrder.set(orderRef, ci);
+        }
+      }
+
+      const invoicesByChargeItem = new Map<string, Invoice>();
+      for (const inv of allInvoices) {
+        for (const lineItem of inv.lineItem || []) {
+          const chargeRef = lineItem.chargeItemReference?.reference;
+          if (chargeRef) {
+            invoicesByChargeItem.set(chargeRef, inv);
+          }
+        }
+      }
+
+      const getPaymentStatus = (order: ServiceRequest): PaymentStatus => {
+        if (!order.id) return 'no-charge';
+        const orderRef = `ServiceRequest/${order.id}`;
+        const chargeItem = chargeItemsByOrder.get(orderRef);
+
+        if (!chargeItem) return 'no-charge';
+        if (chargeItem.status === 'billable') return 'unpaid';
+        if (chargeItem.status === 'not-billable') return 'no-charge';
+
+        if (chargeItem.status === 'billed' && chargeItem.id) {
+          const chargeRef = `ChargeItem/${chargeItem.id}`;
+          const invoice = invoicesByChargeItem.get(chargeRef);
+          if (invoice?.status === 'balanced') return 'paid';
+          return 'invoiced';
+        }
+
+        return 'unpaid';
+      };
+
       const ordersWithDetails: ImagingOrderWithDetails[] = await Promise.all(
         serviceRequests.map(async (order) => {
           const patientId = order.subject?.reference?.split('/')[1];
@@ -148,6 +199,7 @@ export function RadiologyWorklist(): JSX.Element {
             requester,
             study: studies[0],
             report: reports[0],
+            paymentStatus: getPaymentStatus(order),
           };
         })
       );
@@ -538,7 +590,7 @@ export function RadiologyWorklist(): JSX.Element {
       <Modal
         opened={reportModalOpened}
         onClose={closeReportModal}
-        title="Create Radiology Report"
+        title={selectedOrder?.report ? 'Edit Radiology Report' : 'Create Radiology Report'}
         size="xl"
       >
         {selectedOrder && (
@@ -776,6 +828,18 @@ function OrdersTable(props: OrdersTableProps): JSX.Element {
         </Group>
       ),
     },
+    {
+      key: 'payment',
+      label: 'Payment',
+      render: (item) => {
+        const config = PAYMENT_STATUS_CONFIG[item.paymentStatus];
+        return (
+          <Badge size="sm" color={config.color} variant="light">
+            {config.label}
+          </Badge>
+        );
+      },
+    },
   ];
 
   if (showReportStatus) {
@@ -800,7 +864,9 @@ function OrdersTable(props: OrdersTableProps): JSX.Element {
       columns={columns}
       keyExtractor={(item) => item.order.id || ''}
       emptyMessage="No orders in this category"
-      renderRowActions={(item) => (
+      renderRowActions={(item) => {
+        const canStart = item.paymentStatus === 'paid' || item.paymentStatus === 'no-charge';
+        return (
         <Group gap="xs">
           {onStart && (
             <Button
@@ -810,6 +876,8 @@ function OrdersTable(props: OrdersTableProps): JSX.Element {
               leftSection={<IconPlayerPlay size={14} />}
               onClick={() => onStart(item)}
               loading={processingId === item.order.id}
+              disabled={!canStart}
+              title={!canStart ? 'Payment required before starting' : undefined}
             >
               Start
             </Button>
@@ -855,7 +923,8 @@ function OrdersTable(props: OrdersTableProps): JSX.Element {
             </Menu>
           )}
         </Group>
-      )}
+        );
+      }}
       actionsColumnWidth={140}
     />
   );

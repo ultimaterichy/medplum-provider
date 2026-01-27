@@ -14,6 +14,7 @@ import { HistoryList } from './HistoryList';
 import { ChatInput } from '../../pages/spaces/ChatInput';
 import type { Identifier, Communication, Reference } from '@medplum/fhirtypes';
 import { getReferenceString } from '@medplum/core';
+import { getDefaultModel } from '../../config/ai-models';
 import classes from './SpacesInbox.module.css';
 import cx from 'clsx';
 
@@ -41,7 +42,7 @@ export function SpacesInbox(props: SpaceInboxProps): JSX.Element {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [selectedModel, setSelectedModel] = useState('gpt-5');
+  const [selectedModel, setSelectedModel] = useState(getDefaultModel().id);
   const [hasStarted, setHasStarted] = useState(false);
   const [currentFhirRequest, setCurrentFhirRequest] = useState<string | undefined>();
   const [currentTopicId, setCurrentTopicId] = useState<string | undefined>(topic?.id);

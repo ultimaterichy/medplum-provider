@@ -63,14 +63,20 @@ const CONCLUSION_TEXTS: Record<string, string> = {
 export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
   const { order, onSuccess, onCancel } = props;
   const medplum = useMedplum();
+  const existingReport = order.report;
+
+  const getExtensionValue = (url: string): string => {
+    const ext = existingReport?.extension?.find((e) => e.url === url);
+    return ext?.valueString || '';
+  };
 
   const [saving, setSaving] = useState(false);
-  const [technique, setTechnique] = useState('');
-  const [findings, setFindings] = useState('');
-  const [impression, setImpression] = useState('');
-  const [recommendations, setRecommendations] = useState('');
-  const [status, setStatus] = useState<'preliminary' | 'final'>('preliminary');
-  const [template, setTemplate] = useState('');
+  const [technique, setTechnique] = useState(() => getExtensionValue('https://nigeria-emr.com/fhir/StructureDefinition/radiology-technique'));
+  const [findings, setFindings] = useState(() => getExtensionValue('https://nigeria-emr.com/fhir/StructureDefinition/radiology-findings'));
+  const [impression, setImpression] = useState(() => existingReport?.conclusion || '');
+  const [recommendations, setRecommendations] = useState(() => getExtensionValue('https://nigeria-emr.com/fhir/StructureDefinition/radiology-recommendations'));
+  const [status, setStatus] = useState<'preliminary' | 'final'>(() => (existingReport?.status === 'final' ? 'final' : 'preliminary'));
+  const [template, setTemplate] = useState(() => existingReport?.conclusionCode?.[0]?.coding?.[0]?.code || '');
 
   const handleTemplateChange = useCallback((value: string) => {
     setTemplate(value);
@@ -104,7 +110,6 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
       const profile = medplum.getProfile();
       const patientRef = order.patient ? createReference(order.patient) : undefined;
 
-      // Build the report text
       const reportText = [
         technique ? `TECHNIQUE:\n${technique}\n` : '',
         `FINDINGS:\n${findings}\n`,
@@ -112,9 +117,10 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
         recommendations ? `\nRECOMMENDATIONS:\n${recommendations}` : '',
       ].filter(Boolean).join('\n');
 
-      // Create DiagnosticReport
-      const report: DiagnosticReport = {
+      const reportData: DiagnosticReport = {
         resourceType: 'DiagnosticReport',
+        ...(existingReport?.id && { id: existingReport.id }),
+        ...(existingReport?.meta && { meta: existingReport.meta }),
         status,
         category: [
           {
@@ -129,11 +135,11 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
         ],
         code: order.order.code || { text: 'Imaging Report' },
         subject: patientRef,
-        effectiveDateTime: now,
+        effectiveDateTime: existingReport?.effectiveDateTime || now,
         issued: now,
         performer: profile
           ? [createReference(profile as Practitioner)]
-          : undefined,
+          : existingReport?.performer,
         basedOn: [createReference(order.order)],
         imagingStudy: order.study ? [createReference(order.study)] : undefined,
         conclusion: impression,
@@ -151,7 +157,7 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
         presentedForm: [
           {
             contentType: 'text/plain',
-            data: Buffer.from(reportText).toString('base64'),
+            data: btoa(unescape(encodeURIComponent(reportText))),
           },
         ],
         extension: [
@@ -170,7 +176,11 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
         ],
       };
 
-      await medplum.createResource(report);
+      if (existingReport?.id) {
+        await medplum.updateResource(reportData);
+      } else {
+        await medplum.createResource(reportData);
+      }
 
       // Update ServiceRequest status if final
       if (status === 'final') {
@@ -195,7 +205,7 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
     } finally {
       setSaving(false);
     }
-  }, [order, technique, findings, impression, recommendations, status, template, medplum, onSuccess]);
+  }, [order, existingReport, technique, findings, impression, recommendations, status, template, medplum, onSuccess]);
 
   const isUrgent = template === 'urgent';
 

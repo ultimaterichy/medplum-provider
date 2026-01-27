@@ -9,28 +9,50 @@ import {
   Divider,
   Grid,
   Group,
+  Modal,
   NativeSelect,
   PasswordInput,
+  Radio,
   Stack,
   Switch,
+  Table,
   Tabs,
   Text,
   TextInput,
   Title,
+  Tooltip,
 } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { useMedplum, useMedplumProfile } from '@medplum/react';
 import {
   IconBell,
   IconDeviceFloppy,
+  IconEdit,
   IconLock,
   IconPalette,
+  IconPlus,
   IconRefresh,
+  IconRobot,
   IconSettings,
+  IconTrash,
   IconUser,
 } from '@tabler/icons-react';
 import { useCallback, useState } from 'react';
 import type { JSX } from 'react';
+
+import {
+  addModel,
+  getAIModels,
+  PROVIDER_ENDPOINTS,
+  PROVIDER_OPTIONS,
+  removeModel,
+  resetToDefaults,
+  setDefaultModel,
+  updateModel,
+  type AIModel,
+  type AIModelProvider,
+} from '../../config/ai-models';
 import { showErrorNotification } from '../../utils/notifications';
 
 interface ProfileFormData {
@@ -94,6 +116,17 @@ export function SettingsPage(): JSX.Element {
   });
 
   const [passwordError, setPasswordError] = useState<string | null>(null);
+
+  const [aiModels, setAiModels] = useState<AIModel[]>(() => getAIModels());
+  const [modelModalOpened, { open: openModelModal, close: closeModelModal }] = useDisclosure(false);
+  const [editingModel, setEditingModel] = useState<AIModel | null>(null);
+  const [modelForm, setModelForm] = useState({
+    name: '',
+    provider: 'openai' as AIModelProvider,
+    endpoint: '',
+    apiKey: '',
+    description: '',
+  });
 
   const handleProfileSave = useCallback(async () => {
     if (!profile) return;
@@ -187,6 +220,83 @@ export function SettingsPage(): JSX.Element {
     });
   }, [profile]);
 
+  const handleToggleModel = useCallback((modelId: string, enabled: boolean) => {
+    updateModel(modelId, { enabled });
+    setAiModels(getAIModels());
+  }, []);
+
+  const handleSetDefaultModel = useCallback((modelId: string) => {
+    setDefaultModel(modelId);
+    setAiModels(getAIModels());
+  }, []);
+
+  const handleOpenAddModel = useCallback(() => {
+    setEditingModel(null);
+    setModelForm({ name: '', provider: 'openai', endpoint: PROVIDER_ENDPOINTS.openai, apiKey: '', description: '' });
+    openModelModal();
+  }, [openModelModal]);
+
+  const handleOpenEditModel = useCallback(
+    (model: AIModel) => {
+      setEditingModel(model);
+      setModelForm({
+        name: model.name,
+        provider: model.provider,
+        endpoint: model.endpoint || '',
+        apiKey: model.apiKey || '',
+        description: model.description || '',
+      });
+      openModelModal();
+    },
+    [openModelModal]
+  );
+
+  const handleSaveModel = useCallback(() => {
+    if (!modelForm.name.trim()) {
+      notifications.show({ title: 'Error', message: 'Model name is required', color: 'red' });
+      return;
+    }
+
+    if (editingModel) {
+      updateModel(editingModel.id, {
+        name: modelForm.name,
+        provider: modelForm.provider,
+        endpoint: modelForm.endpoint || undefined,
+        apiKey: modelForm.apiKey || undefined,
+        description: modelForm.description || undefined,
+      });
+      notifications.show({ title: 'Model Updated', message: 'Model has been updated successfully.', color: 'green' });
+    } else {
+      const newId = `custom-${Date.now()}`;
+      addModel({
+        id: newId,
+        name: modelForm.name,
+        provider: modelForm.provider,
+        endpoint: modelForm.endpoint || undefined,
+        apiKey: modelForm.apiKey || undefined,
+        description: modelForm.description || undefined,
+        enabled: true,
+        isCustom: true,
+      });
+      notifications.show({ title: 'Model Added', message: 'New model has been added.', color: 'green' });
+    }
+
+    setAiModels(getAIModels());
+    closeModelModal();
+  }, [editingModel, modelForm, closeModelModal]);
+
+  const handleDeleteModel = useCallback((modelId: string) => {
+    removeModel(modelId);
+    setAiModels(getAIModels());
+    notifications.show({ title: 'Model Removed', message: 'Model has been removed.', color: 'blue' });
+  }, []);
+
+  const handleResetModels = useCallback(() => {
+    resetToDefaults();
+    setAiModels(getAIModels());
+    notifications.show({ title: 'Reset Complete', message: 'AI models have been reset to defaults.', color: 'blue' });
+  }, []);
+
   return (
     <Stack gap="lg" p="md">
       <Group justify="space-between">
@@ -212,6 +322,9 @@ export function SettingsPage(): JSX.Element {
           </Tabs.Tab>
           <Tabs.Tab value="security" leftSection={<IconLock size={16} />}>
             Security
+          </Tabs.Tab>
+          <Tabs.Tab value="ai-models" leftSection={<IconRobot size={16} />}>
+            AI Models
           </Tabs.Tab>
         </Tabs.List>
 
@@ -483,7 +596,162 @@ export function SettingsPage(): JSX.Element {
             </Stack>
           </Card>
         </Tabs.Panel>
+
+        <Tabs.Panel value="ai-models" pt="md">
+          <Card withBorder padding="lg">
+            <Stack gap="md">
+              <Group justify="space-between">
+                <Text fw={500}>AI Model Configuration</Text>
+                <Group gap="xs">
+                  <Button variant="light" leftSection={<IconRefresh size={16} />} onClick={handleResetModels}>
+                    Reset to Defaults
+                  </Button>
+                  <Button leftSection={<IconPlus size={16} />} onClick={handleOpenAddModel}>
+                    Add Model
+                  </Button>
+                </Group>
+              </Group>
+              <Divider />
+              <Table striped highlightOnHover>
+                <Table.Thead>
+                  <Table.Tr>
+                    <Table.Th>Model</Table.Th>
+                    <Table.Th>Provider</Table.Th>
+                    <Table.Th>Endpoint</Table.Th>
+                    <Table.Th>Enabled</Table.Th>
+                    <Table.Th>Default</Table.Th>
+                    <Table.Th>Actions</Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {aiModels.map((model) => (
+                    <Table.Tr key={model.id}>
+                      <Table.Td>
+                        <Stack gap={2}>
+                          <Text size="sm" fw={500}>
+                            {model.name}
+                          </Text>
+                          {model.description && (
+                            <Text size="xs" c="dimmed">
+                              {model.description}
+                            </Text>
+                          )}
+                        </Stack>
+                      </Table.Td>
+                      <Table.Td>
+                        <Badge variant="light" size="sm">
+                          {PROVIDER_OPTIONS.find((p) => p.value === model.provider)?.label || model.provider}
+                        </Badge>
+                      </Table.Td>
+                      <Table.Td>
+                        <Text size="xs" c="dimmed" style={{ maxWidth: 200 }} lineClamp={1}>
+                          {model.endpoint || '-'}
+                        </Text>
+                      </Table.Td>
+                      <Table.Td>
+                        <Switch
+                          checked={model.enabled}
+                          onChange={(e) => handleToggleModel(model.id, e.currentTarget.checked)}
+                          size="sm"
+                        />
+                      </Table.Td>
+                      <Table.Td>
+                        <Radio
+                          checked={model.isDefault}
+                          onChange={() => handleSetDefaultModel(model.id)}
+                          disabled={!model.enabled}
+                        />
+                      </Table.Td>
+                      <Table.Td>
+                        <Group gap="xs">
+                          {model.isCustom && (
+                            <>
+                              <Tooltip label="Edit">
+                                <ActionIcon variant="light" size="sm" onClick={() => handleOpenEditModel(model)}>
+                                  <IconEdit size={14} />
+                                </ActionIcon>
+                              </Tooltip>
+                              <Tooltip label="Delete">
+                                <ActionIcon
+                                  variant="light"
+                                  color="red"
+                                  size="sm"
+                                  onClick={() => handleDeleteModel(model.id)}
+                                >
+                                  <IconTrash size={14} />
+                                </ActionIcon>
+                              </Tooltip>
+                            </>
+                          )}
+                          {!model.isCustom && (
+                            <Text size="xs" c="dimmed">
+                              Built-in
+                            </Text>
+                          )}
+                        </Group>
+                      </Table.Td>
+                    </Table.Tr>
+                  ))}
+                </Table.Tbody>
+              </Table>
+              <Text size="xs" c="dimmed">
+                Enable the models you want to use in AI Assistant. The default model will be selected automatically.
+              </Text>
+            </Stack>
+          </Card>
+        </Tabs.Panel>
       </Tabs>
+
+      <Modal opened={modelModalOpened} onClose={closeModelModal} title={editingModel ? 'Edit Model' : 'Add New Model'}>
+        <Stack gap="md">
+          <TextInput
+            label="Model Name"
+            placeholder="e.g., My Custom Model"
+            value={modelForm.name}
+            onChange={(e) => setModelForm((prev) => ({ ...prev, name: e.target.value }))}
+            required
+          />
+          <NativeSelect
+            label="Provider"
+            value={modelForm.provider}
+            onChange={(e) => {
+              const provider = e.target.value as AIModelProvider;
+              setModelForm((prev) => ({
+                ...prev,
+                provider,
+                endpoint: PROVIDER_ENDPOINTS[provider],
+              }));
+            }}
+            data={PROVIDER_OPTIONS}
+          />
+          <TextInput
+            label="API Endpoint"
+            placeholder="http://localhost:11434/v1/chat/completions"
+            description="Auto-filled based on provider"
+            value={modelForm.endpoint}
+            onChange={(e) => setModelForm((prev) => ({ ...prev, endpoint: e.target.value }))}
+          />
+          <PasswordInput
+            label="API Key"
+            placeholder="sk-..."
+            description="Your API key for this provider"
+            value={modelForm.apiKey}
+            onChange={(e) => setModelForm((prev) => ({ ...prev, apiKey: e.target.value }))}
+          />
+          <TextInput
+            label="Description"
+            placeholder="Brief description of the model"
+            value={modelForm.description}
+            onChange={(e) => setModelForm((prev) => ({ ...prev, description: e.target.value }))}
+          />
+          <Group justify="flex-end" mt="md">
+            <Button variant="light" onClick={closeModelModal}>
+              Cancel
+            </Button>
+            <Button onClick={handleSaveModel}>{editingModel ? 'Update' : 'Add Model'}</Button>
+          </Group>
+        </Stack>
+      </Modal>
     </Stack>
   );
 }

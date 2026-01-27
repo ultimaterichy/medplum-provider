@@ -8,6 +8,7 @@ import {
   Card,
   Group,
   Menu,
+  Modal,
   NativeSelect,
   Skeleton,
   Stack,
@@ -15,6 +16,7 @@ import {
   TextInput,
   Tooltip,
 } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { formatHumanName, getDisplayString } from '@medplum/core';
 import type { DiagnosticReport, Patient, Practitioner, ServiceRequest, Specimen } from '@medplum/fhirtypes';
@@ -33,6 +35,7 @@ import type { JSX } from 'react';
 import { showErrorNotification } from '../../utils/notifications';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
+import { ResultEntry } from './ResultEntry';
 
 export interface OrderWithDetails {
   order: ServiceRequest;
@@ -72,6 +75,19 @@ export function LabWorklist(props: LabWorklistProps): JSX.Element {
   const [searchTerm, setSearchTerm] = useState('');
   const [priorityFilter, setPriorityFilter] = useState<string>('all');
   const [processingId, setProcessingId] = useState<string | null>(null);
+  const [resultsModalOpened, { open: openResultsModal, close: closeResultsModal }] = useDisclosure(false);
+  const [selectedOrder, setSelectedOrder] = useState<OrderWithDetails | null>(null);
+
+  const handleOpenResults = useCallback((order: OrderWithDetails) => {
+    setSelectedOrder(order);
+    openResultsModal();
+  }, [openResultsModal]);
+
+  const handleResultsSaved = useCallback(() => {
+    closeResultsModal();
+    setSelectedOrder(null);
+    onUpdate?.();
+  }, [closeResultsModal, onUpdate]);
 
   // Filter orders
   const filteredOrders = useMemo(() => {
@@ -326,7 +342,7 @@ export function LabWorklist(props: LabWorklistProps): JSX.Element {
                     </>
                   )}
                   {showResults && (
-                    <Button size="xs" variant="light">
+                    <Button size="xs" variant="light" onClick={() => handleOpenResults(item)}>
                       Enter Results
                     </Button>
                   )}
@@ -335,6 +351,21 @@ export function LabWorklist(props: LabWorklistProps): JSX.Element {
             : undefined
         }
       />
+
+      <Modal
+        opened={resultsModalOpened}
+        onClose={closeResultsModal}
+        title="Enter Lab Results"
+        size="xl"
+      >
+        {selectedOrder && (
+          <ResultEntry
+            order={selectedOrder}
+            onSuccess={handleResultsSaved}
+            onCancel={closeResultsModal}
+          />
+        )}
+      </Modal>
     </Stack>
   );
 }
