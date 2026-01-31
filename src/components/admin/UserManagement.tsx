@@ -191,7 +191,7 @@ export function UserManagement(): JSX.Element {
             {
               coding: [
                 {
-                  system: 'https://nigeria-emr.com/role',
+                  system: 'https://syntelyx-emr.com/role',
                   code: formRole,
                   display: ROLE_OPTIONS.find((r) => r.value === formRole)?.label,
                 },

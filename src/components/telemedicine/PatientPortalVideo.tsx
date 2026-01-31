@@ -226,7 +226,7 @@ export function PatientPortalVideo(props: PatientPortalVideoProps): JSX.Element 
     return (
       <Box p="md">
         <VideoRoom
-          roomConfig={roomConfig}
+          roomUrl={roomConfig.roomUrl}
           participantName={patientName}
           participantType="patient"
           onCallEnd={handleCallEnd}

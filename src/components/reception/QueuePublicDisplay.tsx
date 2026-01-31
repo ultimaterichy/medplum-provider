@@ -21,7 +21,7 @@ import { useMedplum } from '@medplum/react';
 import { IconClock, IconStethoscope, IconUser, IconUsers } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS, type TriageLevel } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS, type TriageLevel } from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 
 export interface QueuePublicDisplayProps {

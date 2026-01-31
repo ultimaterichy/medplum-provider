@@ -236,17 +236,17 @@ export function VirtualConsultationForm(props: VirtualConsultationFormProps): JS
         extension: [
           ...(encounter.extension?.filter(
             (e) =>
-              e.url !== 'https://nigeria-emr.com/fhir/StructureDefinition/clinical-notes' &&
-              e.url !== 'https://nigeria-emr.com/fhir/StructureDefinition/telemedicine-duration'
+              e.url !== 'https://syntelyx-emr.com/fhir/StructureDefinition/clinical-notes' &&
+              e.url !== 'https://syntelyx-emr.com/fhir/StructureDefinition/telemedicine-duration'
           ) || []),
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/clinical-notes',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/clinical-notes',
             valueString: clinicalNotesText,
           },
           ...(callDuration > 0
             ? [
                 {
-                  url: 'https://nigeria-emr.com/fhir/StructureDefinition/telemedicine-duration',
+                  url: 'https://syntelyx-emr.com/fhir/StructureDefinition/telemedicine-duration',
                   valueInteger: callDuration,
                 },
               ]
@@ -277,7 +277,7 @@ export function VirtualConsultationForm(props: VirtualConsultationFormProps): JS
         <Grid.Col span={{ base: 12, lg: 7 }}>
           <Stack gap="md" h="100%">
             <VideoRoom
-              roomConfig={roomConfig}
+              roomUrl={roomConfig.roomUrl}
               participantName={providerName}
               participantType="provider"
               onCallEnd={handleCallEnd}

@@ -3,7 +3,7 @@
 
 import { Badge } from '@mantine/core';
 import type { JSX } from 'react';
-import type { QueueStatus } from '../../types/nigeria-emr';
+import type { QueueStatus } from '../../types/syntelyx-emr';
 
 export interface QueueStatusBadgeProps {
   /** The queue status */

@@ -303,13 +303,13 @@ export function PatientRegistrationForm(props: PatientRegistrationFormProps): JS
             type: {
               coding: [
                 {
-                  system: 'https://nigeria-emr.com/CodeSystem/identifier-type',
+                  system: 'https://syntelyx-emr.com/CodeSystem/identifier-type',
                   code: 'NHIA',
                   display: 'National Health Insurance Authority Number',
                 },
               ],
             },
-            system: 'https://nigeria-emr.com/nhia',
+            system: 'https://syntelyx-emr.com/nhia',
             value: formData.nhiaNumber,
           },
         ];
@@ -339,7 +339,7 @@ export function PatientRegistrationForm(props: PatientRegistrationFormProps): JS
           subject: createReference(createdPatient),
           code: {
             coding: [
-              { system: 'https://nigeria-emr.com/CodeSystem/observation-codes', code: 'genotype', display: 'Hemoglobin Genotype' },
+              { system: 'https://syntelyx-emr.com/CodeSystem/observation-codes', code: 'genotype', display: 'Hemoglobin Genotype' },
             ],
             text: 'Genotype',
           },
@@ -384,14 +384,14 @@ export function PatientRegistrationForm(props: PatientRegistrationFormProps): JS
         };
 
         if (formData.insuranceType === 'nhia') {
-          coverage.type = { coding: [{ system: 'https://nigeria-emr.com/CodeSystem/coverage-type', code: 'nhia', display: 'NHIA' }] };
+          coverage.type = { coding: [{ system: 'https://syntelyx-emr.com/CodeSystem/coverage-type', code: 'nhia', display: 'NHIA' }] };
           coverage.subscriberId = formData.nhiaNumber;
         } else if (formData.insuranceType === 'hmo') {
-          coverage.type = { coding: [{ system: 'https://nigeria-emr.com/CodeSystem/coverage-type', code: 'hmo', display: 'HMO' }] };
+          coverage.type = { coding: [{ system: 'https://syntelyx-emr.com/CodeSystem/coverage-type', code: 'hmo', display: 'HMO' }] };
           coverage.payor = formData.hmoProvider ? [{ display: formData.hmoProvider }] : undefined;
           coverage.subscriberId = formData.hmoId;
         } else if (formData.insuranceType === 'private') {
-          coverage.type = { coding: [{ system: 'https://nigeria-emr.com/CodeSystem/coverage-type', code: 'private', display: 'Private' }] };
+          coverage.type = { coding: [{ system: 'https://syntelyx-emr.com/CodeSystem/coverage-type', code: 'private', display: 'Private' }] };
           coverage.payor = formData.privateInsuranceProvider ? [{ display: formData.privateInsuranceProvider }] : undefined;
           coverage.subscriberId = formData.privateInsurancePolicy;
         }

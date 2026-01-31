@@ -57,7 +57,7 @@ const INITIAL_FORM: DepartmentFormData = {
 
 function getDeptType(org: Organization): string {
   const typeExt = org.extension?.find(
-    (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/department-type'
+    (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/department-type'
   );
   return typeExt?.valueString || 'clinical';
 }
@@ -83,7 +83,7 @@ export function DepartmentManagement(): JSX.Element {
       const phone = org.telecom?.find((t) => t.system === 'phone')?.value || '';
       const email = org.telecom?.find((t) => t.system === 'email')?.value || '';
       const descExt = org.extension?.find(
-        (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/description'
+        (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/description'
       );
 
       setFormData({
@@ -135,7 +135,7 @@ export function DepartmentManagement(): JSX.Element {
                 display: 'Hospital Department',
               },
               {
-                system: 'https://nigeria-emr.com/organization-type',
+                system: 'https://syntelyx-emr.com/organization-type',
                 code: 'department',
                 display: 'Department',
               },
@@ -145,13 +145,13 @@ export function DepartmentManagement(): JSX.Element {
         telecom: telecom.length > 0 ? telecom : undefined,
         extension: [
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/department-type',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/department-type',
             valueString: formData.type,
           },
           ...(formData.description
             ? [
                 {
-                  url: 'https://nigeria-emr.com/fhir/StructureDefinition/description',
+                  url: 'https://syntelyx-emr.com/fhir/StructureDefinition/description',
                   valueString: formData.description,
                 },
               ]

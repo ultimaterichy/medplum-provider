@@ -9,7 +9,7 @@ import { useCallback, useState } from 'react';
 import type { JSX } from 'react';
 import { showErrorNotification } from '../../utils/notifications';
 import { NigeriaAddressForm } from '../common/NigeriaAddressForm';
-import type { InsuranceType, NigeriaAddress } from '../../types/nigeria-emr';
+import type { InsuranceType, NigeriaAddress } from '../../types/syntelyx-emr';
 
 export interface PatientRegistrationProps {
   /** Callback when patient is successfully created */
@@ -115,7 +115,7 @@ export function PatientRegistration(props: PatientRegistrationProps): JSX.Elemen
           resourceType: 'Patient',
           identifier: [
             {
-              system: 'https://nigeria-emr.com/mrn',
+              system: 'https://syntelyx-emr.com/mrn',
               value: mrn,
             },
           ],
@@ -225,7 +225,7 @@ export function PatientRegistration(props: PatientRegistrationProps): JSX.Elemen
             type: {
               coding: [
                 {
-                  system: 'https://nigeria-emr.com/insurance-type',
+                  system: 'https://syntelyx-emr.com/insurance-type',
                   code: formValues.insuranceType,
                   display:
                     formValues.insuranceType === 'nhia'

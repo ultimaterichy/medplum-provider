@@ -3,7 +3,7 @@
 
 import type { UserRole } from '../hooks/useUserRole';
 
-export const DEV_ROLE_STORAGE_KEY = 'nigeria-emr-dev-role';
+export const DEV_ROLE_STORAGE_KEY = 'syntelyx-emr-dev-role';
 
 export interface RoleDisplayInfo {
   label: string;

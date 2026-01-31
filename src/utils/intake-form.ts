@@ -36,7 +36,7 @@ export async function onboardPatient(
   const answers = getQuestionnaireAnswers(response);
 
   // Detect if this is a Nigeria questionnaire
-  const isNigeriaQuestionnaire = questionnaire.url?.includes('nigeria-emr') || questionnaire.name === 'patient-intake-nigeria';
+  const isNigeriaQuestionnaire = questionnaire.url?.includes('syntelyx-emr') || questionnaire.name === 'patient-intake-nigeria';
 
   let patient: Patient = {
     resourceType: 'Patient',
@@ -101,13 +101,13 @@ export async function onboardPatient(
       type: {
         coding: [
           {
-            system: 'https://nigeria-emr.com/CodeSystem/identifier-type',
+            system: 'https://syntelyx-emr.com/CodeSystem/identifier-type',
             code: 'NHIA',
             display: 'National Health Insurance Authority Number',
           },
         ],
       },
-      system: 'https://nigeria-emr.com/nhia',
+      system: 'https://syntelyx-emr.com/nhia',
       value: answers['nhia-number'].valueString,
     });
   }
@@ -307,7 +307,7 @@ export async function onboardPatient(
         code: {
           coding: [
             {
-              system: 'https://nigeria-emr.com/CodeSystem/observation-codes',
+              system: 'https://syntelyx-emr.com/CodeSystem/observation-codes',
               code: 'genotype',
               display: 'Hemoglobin Genotype',
             },
@@ -398,14 +398,14 @@ export async function onboardPatient(
 
       if (insuranceType === 'nhia') {
         coverage.type = {
-          coding: [{ system: 'https://nigeria-emr.com/CodeSystem/coverage-type', code: 'nhia', display: 'NHIA' }],
+          coding: [{ system: 'https://syntelyx-emr.com/CodeSystem/coverage-type', code: 'nhia', display: 'NHIA' }],
         };
         if (answers['nhia-number']?.valueString) {
           coverage.subscriberId = answers['nhia-number'].valueString;
         }
       } else if (insuranceType === 'hmo') {
         coverage.type = {
-          coding: [{ system: 'https://nigeria-emr.com/CodeSystem/coverage-type', code: 'hmo', display: 'HMO' }],
+          coding: [{ system: 'https://syntelyx-emr.com/CodeSystem/coverage-type', code: 'hmo', display: 'HMO' }],
         };
         if (answers['hmo-provider']?.valueString) {
           coverage.payor = [{ display: answers['hmo-provider'].valueString }];
@@ -416,7 +416,7 @@ export async function onboardPatient(
       } else if (insuranceType === 'private') {
         coverage.type = {
           coding: [
-            { system: 'https://nigeria-emr.com/CodeSystem/coverage-type', code: 'private', display: 'Private Insurance' },
+            { system: 'https://syntelyx-emr.com/CodeSystem/coverage-type', code: 'private', display: 'Private Insurance' },
           ],
         };
         if (answers['private-insurance-provider']?.valueString) {

@@ -27,7 +27,7 @@ import { useMedplum } from '@medplum/react';
 import { IconCheck, IconPill, IconPrinter } from '@tabler/icons-react';
 import { useCallback, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS } from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 
 export interface PrescriptionWithDetails {

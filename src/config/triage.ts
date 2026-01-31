@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Triage configuration for Nigeria EMR
+ * Triage configuration for SyntelyxEMR
  *
  * Implements the South African Triage Scale (SATS) which is commonly used
  * in African healthcare settings. This scale categorizes patients based on
@@ -200,24 +200,24 @@ export const DEFAULT_TRIAGE_LEVEL: TriageLevel = 'green';
  */
 export const TRIAGE_EXTENSIONS = {
   /** The triage level (red/orange/yellow/green/blue) */
-  LEVEL: 'https://nigeria-emr.com/fhir/StructureDefinition/triage-level',
+  LEVEL: 'https://syntelyx-emr.com/fhir/StructureDefinition/triage-level',
   /** Target wait time in minutes based on triage level */
-  TARGET_MINUTES: 'https://nigeria-emr.com/fhir/StructureDefinition/triage-target-minutes',
+  TARGET_MINUTES: 'https://syntelyx-emr.com/fhir/StructureDefinition/triage-target-minutes',
   /** Clinical notes from triage assessment */
-  NOTES: 'https://nigeria-emr.com/fhir/StructureDefinition/triage-notes',
+  NOTES: 'https://syntelyx-emr.com/fhir/StructureDefinition/triage-notes',
   /** Flag note for urgent cases */
-  FLAG_NOTE: 'https://nigeria-emr.com/fhir/StructureDefinition/triage-flag-note',
+  FLAG_NOTE: 'https://syntelyx-emr.com/fhir/StructureDefinition/triage-flag-note',
   /** Timestamp when triage was performed */
-  TIMESTAMP: 'https://nigeria-emr.com/fhir/StructureDefinition/triage-timestamp',
+  TIMESTAMP: 'https://syntelyx-emr.com/fhir/StructureDefinition/triage-timestamp',
   /** Reference to practitioner who performed triage */
-  PERFORMED_BY: 'https://nigeria-emr.com/fhir/StructureDefinition/triage-performed-by',
+  PERFORMED_BY: 'https://syntelyx-emr.com/fhir/StructureDefinition/triage-performed-by',
 } as const;
 
 /**
  * FHIR Flag category for triage flags
  */
 export const TRIAGE_FLAG_CATEGORY = {
-  system: 'https://nigeria-emr.com/codes/flag-category',
+  system: 'https://syntelyx-emr.com/codes/flag-category',
   code: 'triage',
   display: 'Triage Priority',
 } as const;

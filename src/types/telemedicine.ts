@@ -101,8 +101,8 @@ export const TELEMEDICINE_SERVICE_TYPE = {
 };
 
 export const TELEMEDICINE_EXTENSION_URLS = {
-  roomUrl: 'https://nigeria-emr.com/fhir/StructureDefinition/telemedicine-room-url',
-  callDuration: 'https://nigeria-emr.com/fhir/StructureDefinition/telemedicine-call-duration',
-  recordingUrl: 'https://nigeria-emr.com/fhir/StructureDefinition/telemedicine-recording-url',
-  deviceInfo: 'https://nigeria-emr.com/fhir/StructureDefinition/telemedicine-device-info',
+  roomUrl: 'https://syntelyx-emr.com/fhir/StructureDefinition/telemedicine-room-url',
+  callDuration: 'https://syntelyx-emr.com/fhir/StructureDefinition/telemedicine-call-duration',
+  recordingUrl: 'https://syntelyx-emr.com/fhir/StructureDefinition/telemedicine-recording-url',
+  deviceInfo: 'https://syntelyx-emr.com/fhir/StructureDefinition/telemedicine-device-info',
 };

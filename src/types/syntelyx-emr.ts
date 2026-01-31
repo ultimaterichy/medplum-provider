@@ -11,7 +11,7 @@ export * from '../config/triage';
 // ============================================
 // FHIR Extension URLs
 // ============================================
-export const FHIR_EXTENSION_BASE = 'https://nigeria-emr.com/fhir/StructureDefinition';
+export const FHIR_EXTENSION_BASE = 'https://syntelyx-emr.com/fhir/StructureDefinition';
 
 export const FHIR_EXTENSIONS = {
   // Queue Management

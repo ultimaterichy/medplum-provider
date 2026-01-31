@@ -233,7 +233,7 @@ export function InsuranceClaims(): JSX.Element {
         },
         identifier: [
           {
-            system: 'https://nigeria-emr.com/claim-number',
+            system: 'https://syntelyx-emr.com/claim-number',
             value: claimNumber,
           },
         ],

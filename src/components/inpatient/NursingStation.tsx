@@ -42,7 +42,7 @@ import {
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS } from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
@@ -418,7 +418,7 @@ export function NursingStation(props: NursingStationProps): JSX.Element {
           {
             coding: [
               {
-                system: 'https://nigeria-emr.com/codes/document-category',
+                system: 'https://syntelyx-emr.com/codes/document-category',
                 code: 'nursing-note',
                 display: 'Nursing Note',
               },

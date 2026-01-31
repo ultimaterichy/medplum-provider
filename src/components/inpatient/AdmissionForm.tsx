@@ -21,7 +21,7 @@ import { useMedplum } from '@medplum/react';
 import { IconBed, IconUserPlus } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS, type BedStatus } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS, type BedStatus } from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { PatientBanner } from '../common/PatientBanner';
 import { PatientSearch } from '../common/PatientSearch';

@@ -107,7 +107,7 @@ export function ServiceCatalog(): JSX.Element {
 
   const getPrice = (service: ActivityDefinition): number => {
     const priceExt = service.extension?.find(
-      (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/service-price'
+      (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/service-price'
     );
     return priceExt?.valueMoney?.value || 0;
   };
@@ -142,7 +142,7 @@ export function ServiceCatalog(): JSX.Element {
     setEditingService(service);
 
     const durationExt = service.extension?.find(
-      (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/service-duration'
+      (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/service-duration'
     );
 
     setFormData({
@@ -189,7 +189,7 @@ export function ServiceCatalog(): JSX.Element {
         code: {
           coding: [
             {
-              system: 'https://nigeria-emr.com/service-codes',
+              system: 'https://syntelyx-emr.com/service-codes',
               code: serviceCode,
               display: formData.title,
             },
@@ -200,7 +200,7 @@ export function ServiceCatalog(): JSX.Element {
           {
             coding: [
               {
-                system: 'https://nigeria-emr.com/service-category',
+                system: 'https://syntelyx-emr.com/service-category',
                 code: formData.category,
                 display: SERVICE_CATEGORIES.find((c) => c.value === formData.category)?.label,
               },
@@ -209,14 +209,14 @@ export function ServiceCatalog(): JSX.Element {
         ],
         extension: [
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/service-price',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/service-price',
             valueMoney: {
               value: formData.price,
               currency: 'NGN',
             },
           },
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/service-duration',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/service-duration',
             valueInteger: formData.duration,
           },
         ],

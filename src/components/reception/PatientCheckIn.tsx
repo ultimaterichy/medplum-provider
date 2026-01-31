@@ -16,7 +16,7 @@ import {
   TRIAGE_EXTENSIONS,
   TRIAGE_LEVELS,
   type TriageLevel,
-} from '../../types/nigeria-emr';
+} from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { PatientBanner } from '../common/PatientBanner';
 import { PatientSearch } from '../common/PatientSearch';
@@ -167,7 +167,7 @@ export function PatientCheckIn(props: PatientCheckInProps): JSX.Element {
         priority: {
           coding: [
             {
-              system: 'https://nigeria-emr.com/triage-level',
+              system: 'https://syntelyx-emr.com/triage-level',
               code: selectedTriageLevel,
               display: triageInfo.name,
             },

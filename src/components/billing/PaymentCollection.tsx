@@ -163,7 +163,7 @@ export function PaymentCollection(props: PaymentCollectionProps): JSX.Element {
           currency: 'NGN',
         },
         paymentIdentifier: {
-          system: 'https://nigeria-emr.com/receipt-number',
+          system: 'https://syntelyx-emr.com/receipt-number',
           value: receiptNumber,
         },
         detail: [
@@ -171,7 +171,7 @@ export function PaymentCollection(props: PaymentCollectionProps): JSX.Element {
             type: {
               coding: [
                 {
-                  system: 'https://nigeria-emr.com/payment-method',
+                  system: 'https://syntelyx-emr.com/payment-method',
                   code: paymentMethod,
                   display: PAYMENT_METHODS.find((m) => m.value === paymentMethod)?.label,
                 },
@@ -187,7 +187,7 @@ export function PaymentCollection(props: PaymentCollectionProps): JSX.Element {
         extension: referenceNumber
           ? [
               {
-                url: 'https://nigeria-emr.com/fhir/StructureDefinition/payment-reference',
+                url: 'https://syntelyx-emr.com/fhir/StructureDefinition/payment-reference',
                 valueString: referenceNumber,
               },
             ]

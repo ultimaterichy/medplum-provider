@@ -54,7 +54,7 @@ import { RadiologyReport } from './RadiologyReport';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
 
-const SERVICE_CATEGORY_SYSTEM = 'https://nigeria-emr.com/service-category';
+const SERVICE_CATEGORY_SYSTEM = 'https://syntelyx-emr.com/service-category';
 
 type PaymentStatus = 'unpaid' | 'invoiced' | 'paid' | 'no-charge';
 

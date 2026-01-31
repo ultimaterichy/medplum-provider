@@ -133,7 +133,7 @@ export function LabWorklist(props: LabWorklistProps): JSX.Element {
           extension: [
             ...(order.order.extension || []),
             {
-              url: 'https://nigeria-emr.com/fhir/StructureDefinition/processing-started',
+              url: 'https://syntelyx-emr.com/fhir/StructureDefinition/processing-started',
               valueDateTime: new Date().toISOString(),
             },
           ],

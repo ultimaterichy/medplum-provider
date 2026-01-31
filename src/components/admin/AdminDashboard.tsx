@@ -94,7 +94,7 @@ export function AdminDashboard(): JSX.Element {
         medplum.search('Encounter', { date: `ge${todayStr}`, _summary: 'count' }),
         medplum.search('Appointment', { date: `ge${todayStr}`, _summary: 'count' }),
         medplum.search('ServiceRequest', {
-          category: 'https://nigeria-emr.com/service-category|laboratory',
+          category: 'https://syntelyx-emr.com/service-category|laboratory',
           status: 'active',
           _summary: 'count',
         }),

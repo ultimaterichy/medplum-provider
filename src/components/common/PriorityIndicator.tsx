@@ -4,7 +4,7 @@
 import { Badge, Group, Text, Tooltip } from '@mantine/core';
 import { IconAlertCircle } from '@tabler/icons-react';
 import type { JSX } from 'react';
-import { TRIAGE_LEVELS, type TriageLevel } from '../../types/nigeria-emr';
+import { TRIAGE_LEVELS, type TriageLevel } from '../../types/syntelyx-emr';
 
 export interface PriorityIndicatorProps {
   /** The triage level */

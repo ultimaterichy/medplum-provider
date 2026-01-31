@@ -1,19 +1,19 @@
 // SPDX-FileCopyrightText: Copyright Orangebot, Inc. and Medplum contributors
 // SPDX-License-Identifier: Apache-2.0
 
-import { Button, Container, Grid, Stack, Title } from '@mantine/core';
-import { formatHumanName, getReferenceString } from '@medplum/core';
+import { Alert, Button, Container, Grid, Stack, Text, Title } from '@mantine/core';
+import { formatHumanName } from '@medplum/core';
 import type { Appointment, Patient, Practitioner } from '@medplum/fhirtypes';
 import { Loading, useMedplum, useMedplumProfile } from '@medplum/react';
-import { IconArrowLeft } from '@tabler/icons-react';
+import { IconAlertCircle, IconArrowLeft } from '@tabler/icons-react';
 import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { VideoRoom, WaitingRoom } from '../../components/telemedicine';
-import type { VideoRoomConfig } from '../../types/telemedicine';
 import { showErrorNotification } from '../../utils/notifications';
+import { getOrCreateRoom, buildRoomUrl, isDailyConfigured } from '../../services/daily';
 
-type CallPhase = 'loading' | 'waiting' | 'in-call' | 'ended';
+type CallPhase = 'loading' | 'waiting' | 'in-call' | 'ended' | 'error';
 
 export function VideoCallPage(): JSX.Element {
   const { appointmentId } = useParams<{ appointmentId: string }>();
@@ -24,7 +24,8 @@ export function VideoCallPage(): JSX.Element {
   const [phase, setPhase] = useState<CallPhase>('loading');
   const [appointment, setAppointment] = useState<Appointment | null>(null);
   const [patient, setPatient] = useState<Patient | null>(null);
-  const [roomConfig, setRoomConfig] = useState<VideoRoomConfig | null>(null);
+  const [roomUrl, setRoomUrl] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     if (!appointmentId) {
@@ -51,35 +52,42 @@ export function VideoCallPage(): JSX.Element {
       const existingRoomUrl = apt.extension?.find((e) => e.url?.includes('telemedicine-room-url'))?.valueString;
 
       if (existingRoomUrl) {
-        setRoomConfig({
-          roomUrl: existingRoomUrl,
-          roomName: `appointment-${appointmentId}`,
+        setRoomUrl(existingRoomUrl);
+      } else if (isDailyConfigured()) {
+        const roomName = `appointment-${appointmentId}`;
+        const room = await getOrCreateRoom(roomName, {
+          expiryMinutes: 120,
+          maxParticipants: 10,
+          enableChat: true,
+          enableScreenshare: true,
         });
-      } else {
-        const newRoomUrl = `https://your-domain.daily.co/appointment-${appointmentId}`;
-        setRoomConfig({
-          roomUrl: newRoomUrl,
-          roomName: `appointment-${appointmentId}`,
-        });
+
+        const newRoomUrl = room.url;
+        setRoomUrl(newRoomUrl);
 
         await medplum.updateResource({
           ...apt,
           extension: [
             ...(apt.extension || []),
             {
-              url: 'https://nigeria-emr.com/fhir/StructureDefinition/telemedicine-room-url',
+              url: 'https://syntelyx-emr.com/fhir/StructureDefinition/telemedicine-room-url',
               valueString: newRoomUrl,
             },
           ],
         });
+      } else {
+        const fallbackUrl = buildRoomUrl(`appointment-${appointmentId}`);
+        setRoomUrl(fallbackUrl);
+        setErrorMessage('Daily.co API key not configured. Using fallback URL which may not work.');
       }
 
       setPhase('waiting');
     } catch (error) {
-      showErrorNotification(error);
-      navigate('/telemedicine');
+      console.error('Failed to load appointment:', error);
+      setPhase('error');
+      setErrorMessage(error instanceof Error ? error.message : 'Failed to load appointment');
     }
-  }, [appointmentId, medplum, navigate]);
+  }, [appointmentId, medplum]);
 
   const handleJoinCall = useCallback(() => {
     setPhase('in-call');
@@ -97,7 +105,7 @@ export function VideoCallPage(): JSX.Element {
             extension: [
               ...(appointment.extension || []),
               {
-                url: 'https://nigeria-emr.com/fhir/StructureDefinition/telemedicine-call-duration',
+                url: 'https://syntelyx-emr.com/fhir/StructureDefinition/telemedicine-call-duration',
                 valueInteger: duration,
               },
             ],
@@ -112,12 +120,38 @@ export function VideoCallPage(): JSX.Element {
     [appointment, medplum, navigate]
   );
 
+  const handleCallError = useCallback((error: Error) => {
+    console.error('Call error:', error);
+    showErrorNotification(error);
+  }, []);
+
   const handleCancel = useCallback(() => {
     navigate('/telemedicine');
   }, [navigate]);
 
   if (phase === 'loading') {
     return <Loading />;
+  }
+
+  if (phase === 'error') {
+    return (
+      <Container fluid py="md">
+        <Stack gap="lg">
+          <Button
+            variant="subtle"
+            leftSection={<IconArrowLeft size={16} />}
+            onClick={() => navigate('/telemedicine')}
+            w="fit-content"
+          >
+            Back to Telemedicine
+          </Button>
+          <Alert icon={<IconAlertCircle size={16} />} title="Error" color="red">
+            {errorMessage || 'An error occurred while loading the video call.'}
+          </Alert>
+          <Button onClick={loadAppointment}>Retry</Button>
+        </Stack>
+      </Container>
+    );
   }
 
   const participantName = profile?.name?.[0] ? formatHumanName(profile.name[0]) : 'Provider';
@@ -137,6 +171,12 @@ export function VideoCallPage(): JSX.Element {
           Back to Telemedicine
         </Button>
 
+        {errorMessage && (
+          <Alert icon={<IconAlertCircle size={16} />} title="Warning" color="yellow">
+            {errorMessage}
+          </Alert>
+        )}
+
         {phase === 'waiting' && (
           <WaitingRoom
             appointmentTime={appointmentTime}
@@ -148,14 +188,15 @@ export function VideoCallPage(): JSX.Element {
           />
         )}
 
-        {phase === 'in-call' && roomConfig && (
+        {phase === 'in-call' && roomUrl && (
           <Grid>
             <Grid.Col span={12}>
               <VideoRoom
-                roomConfig={roomConfig}
+                roomUrl={roomUrl}
                 participantName={participantName}
                 participantType="provider"
                 onCallEnd={handleCallEnd}
+                onError={handleCallError}
               />
             </Grid.Col>
           </Grid>
@@ -164,7 +205,7 @@ export function VideoCallPage(): JSX.Element {
         {phase === 'ended' && (
           <Stack align="center" py="xl">
             <Title order={3}>Call Ended</Title>
-            <p>Redirecting to dashboard...</p>
+            <Text c="dimmed">Redirecting to dashboard...</Text>
           </Stack>
         )}
       </Stack>

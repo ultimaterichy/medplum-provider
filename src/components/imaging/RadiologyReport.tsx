@@ -71,10 +71,10 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
   };
 
   const [saving, setSaving] = useState(false);
-  const [technique, setTechnique] = useState(() => getExtensionValue('https://nigeria-emr.com/fhir/StructureDefinition/radiology-technique'));
-  const [findings, setFindings] = useState(() => getExtensionValue('https://nigeria-emr.com/fhir/StructureDefinition/radiology-findings'));
+  const [technique, setTechnique] = useState(() => getExtensionValue('https://syntelyx-emr.com/fhir/StructureDefinition/radiology-technique'));
+  const [findings, setFindings] = useState(() => getExtensionValue('https://syntelyx-emr.com/fhir/StructureDefinition/radiology-findings'));
   const [impression, setImpression] = useState(() => existingReport?.conclusion || '');
-  const [recommendations, setRecommendations] = useState(() => getExtensionValue('https://nigeria-emr.com/fhir/StructureDefinition/radiology-recommendations'));
+  const [recommendations, setRecommendations] = useState(() => getExtensionValue('https://syntelyx-emr.com/fhir/StructureDefinition/radiology-recommendations'));
   const [status, setStatus] = useState<'preliminary' | 'final'>(() => (existingReport?.status === 'final' ? 'final' : 'preliminary'));
   const [template, setTemplate] = useState(() => existingReport?.conclusionCode?.[0]?.coding?.[0]?.code || '');
 
@@ -147,7 +147,7 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
           {
             coding: [
               {
-                system: 'https://nigeria-emr.com/radiology-conclusion',
+                system: 'https://syntelyx-emr.com/radiology-conclusion',
                 code: template,
                 display: CONCLUSION_TEMPLATES.find(t => t.value === template)?.label,
               },
@@ -162,15 +162,15 @@ export function RadiologyReport(props: RadiologyReportProps): JSX.Element {
         ],
         extension: [
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/radiology-technique',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/radiology-technique',
             valueString: technique,
           },
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/radiology-findings',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/radiology-findings',
             valueString: findings,
           },
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/radiology-recommendations',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/radiology-recommendations',
             valueString: recommendations,
           },
         ],

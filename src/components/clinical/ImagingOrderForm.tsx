@@ -23,7 +23,7 @@ import { useMedplum } from '@medplum/react';
 import { IconCheck, IconRadioactive, IconSearch, IconTrash } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS } from '../../types/syntelyx-emr';
 import { createChargeItemFromServiceRequest } from '../../utils/chargeitems';
 import { showErrorNotification } from '../../utils/notifications';
 
@@ -94,7 +94,7 @@ const BODY_PARTS = [
   'Elbow',
 ];
 
-const SERVICE_CATEGORY_SYSTEM = 'https://nigeria-emr.com/service-category';
+const SERVICE_CATEGORY_SYSTEM = 'https://syntelyx-emr.com/service-category';
 
 function generateId(): string {
   return Math.random().toString(36).substring(2, 11);

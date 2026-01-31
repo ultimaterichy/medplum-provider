@@ -15,7 +15,6 @@ import {
   Text,
   Tooltip,
 } from '@mantine/core';
-import { useInterval } from '@mantine/hooks';
 import {
   IconMicrophone,
   IconMicrophoneOff,
@@ -31,160 +30,140 @@ import {
   IconWifi,
   IconWifi1,
   IconWifi2,
+  IconCheck,
 } from '@tabler/icons-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import type { JSX } from 'react';
-import type { CallParticipant, CallState, CallStatus, VideoRoomConfig } from '../../types/telemedicine';
+import { useDailyCall } from '../../hooks/useDailyCall';
+import type { NetworkQuality, Participant } from '../../hooks/useDailyCall';
 
 export interface VideoRoomProps {
-  readonly roomConfig: VideoRoomConfig;
+  readonly roomUrl: string;
   readonly participantName: string;
   readonly participantType: 'provider' | 'patient';
   readonly onCallEnd: (duration: number) => void;
   readonly onError?: (error: Error) => void;
 }
 
-const NETWORK_QUALITY_ICONS = {
+const NETWORK_QUALITY_ICONS: Record<NetworkQuality, typeof IconWifi> = {
   good: IconWifi,
-  fair: IconWifi2,
-  poor: IconWifi1,
+  low: IconWifi2,
+  'very-low': IconWifi1,
   unknown: IconWifi,
 };
 
-export function VideoRoom(props: VideoRoomProps): JSX.Element {
-  const { roomConfig, participantName, participantType, onCallEnd, onError } = props;
+const NETWORK_QUALITY_COLORS: Record<NetworkQuality, string> = {
+  good: 'green',
+  low: 'yellow',
+  'very-low': 'red',
+  unknown: 'gray',
+};
 
-  const [callState, setCallState] = useState<CallState>({
-    status: 'connecting',
-    participants: [],
-    duration: 0,
-    isRecording: false,
-    isScreenSharing: false,
-    networkQuality: 'unknown',
-  });
-
-  const [isMuted, setIsMuted] = useState(false);
-  const [isVideoOff, setIsVideoOff] = useState(false);
-  const [showChat, setShowChat] = useState(false);
-  const [showParticipants, setShowParticipants] = useState(false);
-
-  const localVideoRef = useRef<HTMLVideoElement>(null);
-  const remoteVideoRef = useRef<HTMLVideoElement>(null);
-  const callStartTime = useRef<number>(0);
-
-  const interval = useInterval(() => {
-    if (callState.status === 'connected' && callStartTime.current > 0) {
-      setCallState((prev) => ({
-        ...prev,
-        duration: Math.floor((Date.now() - callStartTime.current) / 1000),
-      }));
-    }
-  }, 1000);
+function ParticipantVideo({ participant, isLarge }: { participant: Participant; isLarge: boolean }): JSX.Element {
+  const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
-    initializeCall();
-    return () => {
-      cleanupCall();
-      interval.stop();
-    };
-  }, [roomConfig.roomUrl]);
-
-  const initializeCall = useCallback(async () => {
-    try {
-      setCallState((prev) => ({ ...prev, status: 'connecting' }));
-
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: true,
-      });
-
-      if (localVideoRef.current) {
-        localVideoRef.current.srcObject = stream;
-      }
-
-      setTimeout(() => {
-        setCallState((prev) => ({
-          ...prev,
-          status: 'connected',
-          networkQuality: 'good',
-          localParticipant: {
-            id: 'local',
-            name: participantName,
-            type: participantType,
-            isLocal: true,
-            hasVideo: true,
-            hasAudio: true,
-            isSpeaking: false,
-            joinedAt: new Date(),
-          },
-        }));
-        callStartTime.current = Date.now();
-        interval.start();
-      }, 2000);
-    } catch (error) {
-      setCallState((prev) => ({ ...prev, status: 'error' }));
-      onError?.(error as Error);
+    if (videoRef.current && participant.videoTrack) {
+      const stream = new MediaStream([participant.videoTrack]);
+      videoRef.current.srcObject = stream;
+    } else if (videoRef.current) {
+      videoRef.current.srcObject = null;
     }
-  }, [roomConfig.roomUrl, participantName, participantType, onError, interval]);
+  }, [participant.videoTrack]);
 
-  const cleanupCall = useCallback(() => {
-    if (localVideoRef.current?.srcObject) {
-      const stream = localVideoRef.current.srcObject as MediaStream;
-      stream.getTracks().forEach((track) => track.stop());
-    }
-  }, []);
+  if (!participant.hasVideo) {
+    return (
+      <Box
+        style={{
+          width: '100%',
+          height: '100%',
+          background: '#333',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Stack align="center" gap="xs">
+          <IconVideoOff size={isLarge ? 48 : 24} color="white" />
+          <Text c="white" size={isLarge ? 'lg' : 'xs'}>
+            {participant.userName}
+          </Text>
+        </Stack>
+      </Box>
+    );
+  }
 
-  const handleToggleMute = useCallback(() => {
-    if (localVideoRef.current?.srcObject) {
-      const stream = localVideoRef.current.srcObject as MediaStream;
-      stream.getAudioTracks().forEach((track) => {
-        track.enabled = isMuted;
-      });
-    }
-    setIsMuted(!isMuted);
-  }, [isMuted]);
+  return (
+    <video
+      ref={videoRef}
+      autoPlay
+      playsInline
+      muted={participant.isLocal}
+      style={{
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
+        transform: participant.isLocal ? 'scaleX(-1)' : undefined,
+      }}
+    />
+  );
+}
 
-  const handleToggleVideo = useCallback(() => {
-    if (localVideoRef.current?.srcObject) {
-      const stream = localVideoRef.current.srcObject as MediaStream;
-      stream.getVideoTracks().forEach((track) => {
-        track.enabled = isVideoOff;
-      });
-    }
-    setIsVideoOff(!isVideoOff);
-  }, [isVideoOff]);
+function formatDuration(seconds: number): string {
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+  if (hrs > 0) {
+    return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }
+  return `${mins}:${secs.toString().padStart(2, '0')}`;
+}
 
-  const handleToggleScreenShare = useCallback(async () => {
-    if (callState.isScreenSharing) {
-      setCallState((prev) => ({ ...prev, isScreenSharing: false }));
-    } else {
-      try {
-        await navigator.mediaDevices.getDisplayMedia({ video: true });
-        setCallState((prev) => ({ ...prev, isScreenSharing: true }));
-      } catch { }
-    }
-  }, [callState.isScreenSharing]);
+export function VideoRoom(props: VideoRoomProps): JSX.Element {
+  const { roomUrl, participantName, onCallEnd, onError } = props;
 
-  const handleEndCall = useCallback(() => {
-    interval.stop();
-    cleanupCall();
-    setCallState((prev) => ({ ...prev, status: 'ended' }));
-    onCallEnd(callState.duration);
-  }, [cleanupCall, onCallEnd, callState.duration, interval]);
+  const {
+    status,
+    participants,
+    localParticipant,
+    duration,
+    isMuted,
+    isVideoOff,
+    isScreenSharing,
+    networkQuality,
+    cameras,
+    microphones,
+    speakers,
+    selectedCamera,
+    selectedMicrophone,
+    selectedSpeaker,
+    join,
+    leave,
+    toggleMute,
+    toggleVideo,
+    toggleScreenShare,
+    selectCamera,
+    selectMicrophone,
+    selectSpeaker,
+  } = useDailyCall({
+    roomUrl,
+    userName: participantName,
+    onError,
+  });
 
-  const formatDuration = (seconds: number): string => {
-    const hrs = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    if (hrs > 0) {
-      return `${hrs}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-    return `${mins}:${secs.toString().padStart(2, '0')}`;
-  };
+  useEffect(() => {
+    join();
+  }, [join]);
 
-  const NetworkIcon = NETWORK_QUALITY_ICONS[callState.networkQuality];
+  const handleEndCall = useCallback(async () => {
+    await leave();
+    onCallEnd(duration);
+  }, [leave, onCallEnd, duration]);
 
-  if (callState.status === 'connecting') {
+  const NetworkIcon = NETWORK_QUALITY_ICONS[networkQuality];
+  const networkColor = NETWORK_QUALITY_COLORS[networkQuality];
+
+  if (status === 'joining' || status === 'idle') {
     return (
       <Card withBorder h="100%" mih={500}>
         <Stack align="center" justify="center" h="100%">
@@ -198,7 +177,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
     );
   }
 
-  if (callState.status === 'error') {
+  if (status === 'error') {
     return (
       <Card withBorder h="100%" mih={500}>
         <Stack align="center" justify="center" h="100%">
@@ -208,7 +187,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
           <Text size="sm" c="dimmed">
             Please check your camera and microphone permissions
           </Text>
-          <Button onClick={initializeCall} mt="md">
+          <Button onClick={() => join()} mt="md">
             Retry Connection
           </Button>
         </Stack>
@@ -216,18 +195,20 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
     );
   }
 
-  if (callState.status === 'ended') {
+  if (status === 'left') {
     return (
       <Card withBorder h="100%" mih={500}>
         <Stack align="center" justify="center" h="100%">
           <Text size="lg">Call Ended</Text>
           <Text size="sm" c="dimmed">
-            Duration: {formatDuration(callState.duration)}
+            Duration: {formatDuration(duration)}
           </Text>
         </Stack>
       </Card>
     );
   }
+
+  const remoteParticipant = participants[0];
 
   return (
     <Card withBorder p={0} h="100%" mih={500} style={{ position: 'relative', overflow: 'hidden' }}>
@@ -241,18 +222,9 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
           background: '#1a1a1a',
         }}
       >
-        <video
-          ref={remoteVideoRef}
-          autoPlay
-          playsInline
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-          }}
-        />
-
-        {!remoteVideoRef.current?.srcObject && (
+        {remoteParticipant ? (
+          <ParticipantVideo participant={remoteParticipant} isLarge />
+        ) : (
           <Stack
             align="center"
             justify="center"
@@ -264,55 +236,40 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
               bottom: 0,
             }}
           >
+            <Loader color="white" size="lg" />
             <Text c="white" size="lg">
               Waiting for other participant...
             </Text>
           </Stack>
         )}
 
-        <Paper
-          shadow="md"
-          radius="md"
-          style={{
-            position: 'absolute',
-            bottom: 16,
-            right: 16,
-            width: 180,
-            height: 135,
-            overflow: 'hidden',
-            border: '2px solid white',
-          }}
-        >
-          <video
-            ref={localVideoRef}
-            autoPlay
-            playsInline
-            muted
+        {localParticipant && (
+          <Paper
+            shadow="md"
+            radius="md"
             style={{
-              width: '100%',
-              height: '100%',
-              objectFit: 'cover',
-              transform: 'scaleX(-1)',
+              position: 'absolute',
+              bottom: 16,
+              right: 16,
+              width: 180,
+              height: 135,
+              overflow: 'hidden',
+              border: '2px solid white',
             }}
-          />
-          {isVideoOff && (
-            <Box
+          >
+            <ParticipantVideo participant={localParticipant} isLarge={false} />
+            <Badge
+              size="xs"
               style={{
                 position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                background: '#333',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
+                bottom: 4,
+                left: 4,
               }}
             >
-              <IconVideoOff size={32} color="white" />
-            </Box>
-          )}
-        </Paper>
+              You
+            </Badge>
+          </Paper>
+        )}
 
         <Group
           justify="space-between"
@@ -327,38 +284,25 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
         >
           <Group gap="xs">
             <Badge color="red" variant="filled" size="lg">
-              {formatDuration(callState.duration)}
+              {formatDuration(duration)}
             </Badge>
-            {callState.isRecording && (
-              <Badge color="red" variant="dot">
-                Recording
-              </Badge>
-            )}
+            <Badge color="blue" variant="light" size="sm">
+              {participants.length + 1} participant{participants.length !== 0 ? 's' : ''}
+            </Badge>
           </Group>
           <Group gap="xs">
-            <Tooltip label={`Network: ${callState.networkQuality}`}>
-              <ActionIcon
-                variant="transparent"
-                color={callState.networkQuality === 'poor' ? 'red' : 'white'}
-              >
+            <Tooltip label={`Network: ${networkQuality}`}>
+              <ActionIcon variant="transparent" color={networkColor}>
                 <NetworkIcon size={20} />
               </ActionIcon>
             </Tooltip>
             <Tooltip label="Participants">
-              <ActionIcon
-                variant={showParticipants ? 'filled' : 'transparent'}
-                color="white"
-                onClick={() => setShowParticipants(!showParticipants)}
-              >
+              <ActionIcon variant="transparent" color="white">
                 <IconUsers size={20} />
               </ActionIcon>
             </Tooltip>
             <Tooltip label="Chat">
-              <ActionIcon
-                variant={showChat ? 'filled' : 'transparent'}
-                color="white"
-                onClick={() => setShowChat(!showChat)}
-              >
+              <ActionIcon variant="transparent" color="white">
                 <IconMessageCircle size={20} />
               </ActionIcon>
             </Tooltip>
@@ -391,7 +335,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
             radius="xl"
             variant={isMuted ? 'filled' : 'light'}
             color={isMuted ? 'red' : 'gray'}
-            onClick={handleToggleMute}
+            onClick={toggleMute}
           >
             {isMuted ? <IconMicrophoneOff size={24} /> : <IconMicrophone size={24} />}
           </ActionIcon>
@@ -403,25 +347,25 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
             radius="xl"
             variant={isVideoOff ? 'filled' : 'light'}
             color={isVideoOff ? 'red' : 'gray'}
-            onClick={handleToggleVideo}
+            onClick={toggleVideo}
           >
             {isVideoOff ? <IconVideoOff size={24} /> : <IconVideo size={24} />}
           </ActionIcon>
         </Tooltip>
 
-        <Tooltip label={callState.isScreenSharing ? 'Stop sharing' : 'Share screen'}>
+        <Tooltip label={isScreenSharing ? 'Stop sharing' : 'Share screen'}>
           <ActionIcon
             size="xl"
             radius="xl"
-            variant={callState.isScreenSharing ? 'filled' : 'light'}
-            color={callState.isScreenSharing ? 'blue' : 'gray'}
-            onClick={handleToggleScreenShare}
+            variant={isScreenSharing ? 'filled' : 'light'}
+            color={isScreenSharing ? 'blue' : 'gray'}
+            onClick={toggleScreenShare}
           >
-            {callState.isScreenSharing ? <IconScreenShareOff size={24} /> : <IconScreenShare size={24} />}
+            {isScreenSharing ? <IconScreenShareOff size={24} /> : <IconScreenShare size={24} />}
           </ActionIcon>
         </Tooltip>
 
-        <Menu position="top">
+        <Menu position="top" shadow="md">
           <Menu.Target>
             <Tooltip label="Settings">
               <ActionIcon size="xl" radius="xl" variant="light" color="gray">
@@ -430,10 +374,49 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
             </Tooltip>
           </Menu.Target>
           <Menu.Dropdown>
-            <Menu.Label>Audio/Video Settings</Menu.Label>
-            <Menu.Item>Select Camera</Menu.Item>
-            <Menu.Item>Select Microphone</Menu.Item>
-            <Menu.Item>Select Speaker</Menu.Item>
+            <Menu.Label>Camera</Menu.Label>
+            {cameras.map((cam) => (
+              <Menu.Item
+                key={cam.deviceId}
+                onClick={() => selectCamera(cam.deviceId)}
+                rightSection={selectedCamera === cam.deviceId ? <IconCheck size={14} /> : null}
+              >
+                {cam.label}
+              </Menu.Item>
+            ))}
+            {cameras.length === 0 && (
+              <Menu.Item disabled>No cameras found</Menu.Item>
+            )}
+
+            <Menu.Divider />
+            <Menu.Label>Microphone</Menu.Label>
+            {microphones.map((mic) => (
+              <Menu.Item
+                key={mic.deviceId}
+                onClick={() => selectMicrophone(mic.deviceId)}
+                rightSection={selectedMicrophone === mic.deviceId ? <IconCheck size={14} /> : null}
+              >
+                {mic.label}
+              </Menu.Item>
+            ))}
+            {microphones.length === 0 && (
+              <Menu.Item disabled>No microphones found</Menu.Item>
+            )}
+
+            <Menu.Divider />
+            <Menu.Label>Speaker</Menu.Label>
+            {speakers.map((spk) => (
+              <Menu.Item
+                key={spk.deviceId}
+                onClick={() => selectSpeaker(spk.deviceId)}
+                rightSection={selectedSpeaker === spk.deviceId ? <IconCheck size={14} /> : null}
+              >
+                {spk.label}
+              </Menu.Item>
+            ))}
+            {speakers.length === 0 && (
+              <Menu.Item disabled>No speakers found</Menu.Item>
+            )}
           </Menu.Dropdown>
         </Menu>
 

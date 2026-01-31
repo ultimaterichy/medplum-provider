@@ -38,7 +38,7 @@ import { LabWorklist } from './LabWorklist';
 import { ResultValidation } from './ResultValidation';
 import { SampleCollection } from './SampleCollection';
 
-const SERVICE_CATEGORY_SYSTEM = 'https://nigeria-emr.com/service-category';
+const SERVICE_CATEGORY_SYSTEM = 'https://syntelyx-emr.com/service-category';
 
 interface LabStats {
   ordersReceived: number;

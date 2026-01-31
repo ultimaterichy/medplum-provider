@@ -32,7 +32,7 @@ import {
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS } from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
@@ -133,7 +133,7 @@ export function DrugCatalog(): JSX.Element {
       filtered = filtered.filter((med) => {
         const name = getMedicationName(med).toLowerCase();
         const generic = med.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/generic-name'
+          (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/generic-name'
         )?.valueString?.toLowerCase() || '';
         return name.includes(term) || generic.includes(term);
       });
@@ -142,7 +142,7 @@ export function DrugCatalog(): JSX.Element {
     if (categoryFilter !== 'all') {
       filtered = filtered.filter((med) => {
         const category = med.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/drug-category'
+          (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/drug-category'
         )?.valueString;
         return category === categoryFilter;
       });
@@ -205,7 +205,7 @@ export function DrugCatalog(): JSX.Element {
           text: formData.name,
           coding: [
             {
-              system: 'https://nigeria-emr.com/medication',
+              system: 'https://syntelyx-emr.com/medication',
               display: formData.name,
             },
           ],
@@ -286,7 +286,7 @@ export function DrugCatalog(): JSX.Element {
         label: 'Generic Name',
         render: (med) => {
           const genericName = med.extension?.find(
-            (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/generic-name'
+            (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/generic-name'
           )?.valueString;
           return <Text size="sm">{genericName || '-'}</Text>;
         },
@@ -316,7 +316,7 @@ export function DrugCatalog(): JSX.Element {
         label: 'Category',
         render: (med) => {
           const category = med.extension?.find(
-            (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/drug-category'
+            (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/drug-category'
           )?.valueString;
           return (
             <Text size="sm">

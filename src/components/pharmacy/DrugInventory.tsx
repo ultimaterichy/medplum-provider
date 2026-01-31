@@ -29,7 +29,7 @@ import {
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS } from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { DataTable } from '../common/DataTable';
 import type { DataTableColumn } from '../common/DataTable';
@@ -221,7 +221,7 @@ export function DrugInventory(): JSX.Element {
           text: newMedForm.name,
           coding: [
             {
-              system: 'https://nigeria-emr.com/medications',
+              system: 'https://syntelyx-emr.com/medications',
               code: newMedForm.name.toLowerCase().replace(/\s+/g, '-'),
               display: newMedForm.name,
             },

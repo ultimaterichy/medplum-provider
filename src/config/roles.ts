@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /**
- * Role configuration for Nigeria EMR
+ * Role configuration for SyntelyxEMR
  *
  * This file defines all staff roles, their codes, and groupings.
  * Role codes must match the PractitionerRole resources in medplum/seeds/roles.json
  */
 
 // System URIs
-export const ROLE_SYSTEM = 'https://nigeria-emr.com/role';
+export const ROLE_SYSTEM = 'https://syntelyx-emr.com/role';
 export const SNOMED_SYSTEM = 'http://snomed.info/sct';
 
 /**

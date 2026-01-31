@@ -168,7 +168,7 @@ export function SampleCollection(props: SampleCollectionProps): JSX.Element {
         resourceType: 'Specimen',
         identifier: [
           {
-            system: 'https://nigeria-emr.com/accession-number',
+            system: 'https://syntelyx-emr.com/accession-number',
             value: formData.accessionNumber,
           },
         ],
@@ -192,7 +192,7 @@ export function SampleCollection(props: SampleCollectionProps): JSX.Element {
             type: {
               coding: [
                 {
-                  system: 'https://nigeria-emr.com/container-type',
+                  system: 'https://syntelyx-emr.com/container-type',
                   code: formData.containerType,
                   display: CONTAINER_TYPES.find((c) => c.value === formData.containerType)?.label,
                 },
@@ -247,7 +247,7 @@ export function SampleCollection(props: SampleCollectionProps): JSX.Element {
           {
             coding: [
               {
-                system: 'https://nigeria-emr.com/specimen-rejection-reason',
+                system: 'https://syntelyx-emr.com/specimen-rejection-reason',
                 code: rejectionReason,
                 display: REJECTION_REASONS.find((r) => r.value === rejectionReason)?.label,
               },

@@ -94,7 +94,7 @@ export function ReportsDashboard(): JSX.Element {
       const [encounters, labOrders, rxOrders] = await Promise.all([
         medplum.search('Encounter', { date: `ge${dateFrom}`, _summary: 'count' }),
         medplum.search('ServiceRequest', {
-          category: 'https://nigeria-emr.com/service-category|laboratory',
+          category: 'https://syntelyx-emr.com/service-category|laboratory',
           _summary: 'count',
         }),
         medplum.search('MedicationRequest', { _summary: 'count' }),

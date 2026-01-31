@@ -287,15 +287,15 @@ export function ReferralForm(props: ReferralFormProps): JSX.Element {
         ],
         extension: [
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/referral-specialty',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/referral-specialty',
             valueString: formData.specialty,
           },
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/referral-type',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/referral-type',
             valueCode: formData.type,
           },
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/send-clinical-summary',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/send-clinical-summary',
             valueBoolean: formData.sendClinicalSummary,
           },
         ],

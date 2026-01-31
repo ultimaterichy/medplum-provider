@@ -21,7 +21,7 @@ export interface UseDepartmentsResult {
 
 const DEPT_TYPE_CODINGS = [
   { system: 'http://terminology.hl7.org/CodeSystem/organization-type', code: 'dept' },
-  { system: 'https://nigeria-emr.com/organization-type', code: 'department' },
+  { system: 'https://syntelyx-emr.com/organization-type', code: 'department' },
 ];
 
 function isDepartmentOrganization(org: Organization): boolean {

@@ -28,7 +28,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { showErrorNotification } from '../../utils/notifications';
 
-const SERVICE_CATEGORY_SYSTEM = 'https://nigeria-emr.com/service-category';
+const SERVICE_CATEGORY_SYSTEM = 'https://syntelyx-emr.com/service-category';
 
 interface CompletedLabWithDetails {
   order: ServiceRequest;

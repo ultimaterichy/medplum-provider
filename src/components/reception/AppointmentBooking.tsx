@@ -197,7 +197,7 @@ export function AppointmentBooking(props: AppointmentBookingProps): JSX.Element 
           appointmentType: {
             coding: [
               {
-                system: 'https://nigeria-emr.com/appointment-type',
+                system: 'https://syntelyx-emr.com/appointment-type',
                 code: appointmentType,
                 display: APPOINTMENT_TYPES.find((t) => t.value === appointmentType)?.label,
               },

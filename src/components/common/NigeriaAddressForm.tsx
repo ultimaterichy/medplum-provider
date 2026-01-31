@@ -5,7 +5,7 @@ import { Select, Stack, TextInput } from '@mantine/core';
 import { useCallback, useMemo, useState } from 'react';
 import type { JSX } from 'react';
 import { getLGAsForState, getStateNames } from '../../data/nigeria-states';
-import type { NigeriaAddress, NigeriaState } from '../../types/nigeria-emr';
+import type { NigeriaAddress, NigeriaState } from '../../types/syntelyx-emr';
 
 export interface NigeriaAddressFormProps {
   /** Current address value */

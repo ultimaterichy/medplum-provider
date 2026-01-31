@@ -33,7 +33,7 @@ import { useMedplum } from '@medplum/react';
 import { IconAlertTriangle, IconAmbulance, IconHeartbeat } from '@tabler/icons-react';
 import { useCallback, useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS, TRIAGE_LEVELS, type TriageLevel } from '../../../types/nigeria-emr';
+import { FHIR_EXTENSIONS, TRIAGE_LEVELS, type TriageLevel } from '../../../types/syntelyx-emr';
 import { showErrorNotification } from '../../../utils/notifications';
 import { PatientBanner } from '../../common/PatientBanner';
 import { PatientSearch } from '../../common/PatientSearch';

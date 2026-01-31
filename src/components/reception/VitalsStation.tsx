@@ -26,7 +26,7 @@ import {
 } from '@tabler/icons-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { JSX } from 'react';
-import { FHIR_EXTENSIONS, TRIAGE_LEVELS, type TriageLevel } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS, TRIAGE_LEVELS, type TriageLevel } from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 import { VitalsEntry } from '../clinical/VitalsEntry';
 import { DataTable } from '../common/DataTable';
@@ -80,7 +80,7 @@ export function VitalsStation(): JSX.Element {
           )?.valueDateTime;
 
           const triageLevelCode = encounter.priority?.coding?.find(
-            (c) => c.system === 'https://nigeria-emr.com/triage-level'
+            (c) => c.system === 'https://syntelyx-emr.com/triage-level'
           )?.code as TriageLevel || 'green';
 
           const vitals = await medplum.searchResources('Observation', {

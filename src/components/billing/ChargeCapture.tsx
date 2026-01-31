@@ -209,7 +209,7 @@ export function ChargeCapture(props: ChargeCaptureProps): JSX.Element {
         const medId = medRef?.split('/')[1];
         const medication = medId ? medMap.get(medId) : undefined;
         const priceExt = medication?.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/unit-price'
+          (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/unit-price'
         );
         const unitPrice = priceExt?.valueMoney?.value || 0;
         if (unitPrice === 0) continue;
@@ -249,7 +249,7 @@ export function ChargeCapture(props: ChargeCaptureProps): JSX.Element {
         const actDefId = actDefRef?.split('/')[1];
         const actDef = actDefId ? actDefMap.get(actDefId) : undefined;
         const priceExt = actDef?.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/service-price'
+          (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/service-price'
         );
         const unitPrice = priceExt?.valueMoney?.value || 0;
         if (unitPrice === 0) continue;
@@ -355,7 +355,7 @@ export function ChargeCapture(props: ChargeCaptureProps): JSX.Element {
       const service = services.find((s) => s.id === serviceId);
       if (service) {
         const priceExt = service.extension?.find(
-          (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/service-price'
+          (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/service-price'
         );
         setPrice(priceExt?.valueMoney?.value || 0);
       }
@@ -512,7 +512,7 @@ export function ChargeCapture(props: ChargeCaptureProps): JSX.Element {
           status: 'issued',
           identifier: [
             {
-              system: 'https://nigeria-emr.com/invoice-number',
+              system: 'https://syntelyx-emr.com/invoice-number',
               value: invoiceNumber,
             },
           ],

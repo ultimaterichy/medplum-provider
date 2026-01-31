@@ -4,7 +4,7 @@
 import { Badge } from '@mantine/core';
 import { IconCash, IconClock, IconReceipt } from '@tabler/icons-react';
 import type { JSX, ReactNode } from 'react';
-import type { PaymentStatus } from '../../types/nigeria-emr';
+import type { PaymentStatus } from '../../types/syntelyx-emr';
 
 export interface PaymentStatusBadgeProps {
   /** The payment status */

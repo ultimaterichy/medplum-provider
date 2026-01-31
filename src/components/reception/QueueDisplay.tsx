@@ -30,7 +30,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
 import { PriorityIndicator } from '../common/PriorityIndicator';
 import { QueueStatusBadge } from '../common/QueueStatusBadge';
-import { FHIR_EXTENSIONS, type TriageLevel } from '../../types/nigeria-emr';
+import { FHIR_EXTENSIONS, type TriageLevel } from '../../types/syntelyx-emr';
 import { showErrorNotification } from '../../utils/notifications';
 
 interface QueueItem {

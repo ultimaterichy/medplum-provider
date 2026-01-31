@@ -218,7 +218,7 @@ export function InvoiceGenerator(props: InvoiceGeneratorProps): JSX.Element {
         status: 'issued',
         identifier: [
           {
-            system: 'https://nigeria-emr.com/invoice-number',
+            system: 'https://syntelyx-emr.com/invoice-number',
             value: invoiceNumber,
           },
         ],

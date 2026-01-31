@@ -49,7 +49,7 @@ const EVENT_ICON: Record<ResusEventType, JSX.Element> = {
   outcome: <IconFlag size={16} />,
 };
 
-const CATEGORY_SYSTEM = 'https://nigeria-emr.com/codes/resuscitation';
+const CATEGORY_SYSTEM = 'https://syntelyx-emr.com/codes/resuscitation';
 
 const localId = (): string => Math.random().toString(36).slice(2);
 

@@ -95,7 +95,7 @@ export function ConsultationForm(props: ConsultationFormProps): JSX.Element {
   const [referralModalOpened, { open: openReferralModal, close: closeReferralModal }] = useDisclosure(false);
 
   useEffect(() => {
-    const CLINICAL_NOTES_URL = 'https://nigeria-emr.com/fhir/StructureDefinition/clinical-notes';
+    const CLINICAL_NOTES_URL = 'https://syntelyx-emr.com/fhir/StructureDefinition/clinical-notes';
     const clinicalNotesExt = encounter.extension?.find((e) => e.url === CLINICAL_NOTES_URL);
 
     if (clinicalNotesExt?.valueString) {
@@ -271,10 +271,10 @@ export function ConsultationForm(props: ConsultationFormProps): JSX.Element {
           ...updatedEncounter,
           extension: [
             ...(updatedEncounter.extension?.filter(
-              (e) => e.url !== 'https://nigeria-emr.com/fhir/StructureDefinition/clinical-notes'
+              (e) => e.url !== 'https://syntelyx-emr.com/fhir/StructureDefinition/clinical-notes'
             ) || []),
             {
-              url: 'https://nigeria-emr.com/fhir/StructureDefinition/clinical-notes',
+              url: 'https://syntelyx-emr.com/fhir/StructureDefinition/clinical-notes',
               valueString: clinicalNotesText,
             },
           ],

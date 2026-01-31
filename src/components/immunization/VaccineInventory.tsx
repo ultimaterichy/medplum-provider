@@ -38,12 +38,12 @@ import type { DataTableColumn } from '../common/DataTable';
 import { CVX_SYSTEM, NIGERIA_NPI_VACCINES, OPTIONAL_VACCINES } from '../../types/immunization';
 
 const VACCINE_EXTENSIONS = {
-  STOCK_QUANTITY: 'https://nigeria-emr.com/fhir/extensions/stock-quantity',
-  REORDER_LEVEL: 'https://nigeria-emr.com/fhir/extensions/reorder-level',
-  UNIT_PRICE: 'https://nigeria-emr.com/fhir/extensions/unit-price',
-  EXPIRY_DATE: 'https://nigeria-emr.com/fhir/extensions/expiry-date',
-  BATCH_NUMBER: 'https://nigeria-emr.com/fhir/extensions/batch-number',
-  STORAGE_TEMP: 'https://nigeria-emr.com/fhir/extensions/storage-temperature',
+  STOCK_QUANTITY: 'https://syntelyx-emr.com/fhir/extensions/stock-quantity',
+  REORDER_LEVEL: 'https://syntelyx-emr.com/fhir/extensions/reorder-level',
+  UNIT_PRICE: 'https://syntelyx-emr.com/fhir/extensions/unit-price',
+  EXPIRY_DATE: 'https://syntelyx-emr.com/fhir/extensions/expiry-date',
+  BATCH_NUMBER: 'https://syntelyx-emr.com/fhir/extensions/batch-number',
+  STORAGE_TEMP: 'https://syntelyx-emr.com/fhir/extensions/storage-temperature',
 };
 
 interface VaccineInventoryItem {

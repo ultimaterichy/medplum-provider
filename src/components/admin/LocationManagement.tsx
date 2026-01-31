@@ -162,7 +162,7 @@ export function LocationManagement(): JSX.Element {
     setEditingLoc(loc);
 
     const capacityExt = loc.extension?.find(
-      (e) => e.url === 'https://nigeria-emr.com/fhir/StructureDefinition/location-capacity'
+      (e) => e.url === 'https://syntelyx-emr.com/fhir/StructureDefinition/location-capacity'
     );
 
     setFormData({
@@ -228,7 +228,7 @@ export function LocationManagement(): JSX.Element {
           : undefined,
         extension: [
           {
-            url: 'https://nigeria-emr.com/fhir/StructureDefinition/location-capacity',
+            url: 'https://syntelyx-emr.com/fhir/StructureDefinition/location-capacity',
             valueInteger: formData.capacity,
           },
         ],

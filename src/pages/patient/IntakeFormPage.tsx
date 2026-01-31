@@ -53,7 +53,7 @@ const questionnaire: Questionnaire = {
   resourceType: 'Questionnaire',
   status: 'active',
   title: 'Patient Registration Form',
-  url: 'https://nigeria-emr.com/Questionnaire/patient-intake',
+  url: 'https://syntelyx-emr.com/Questionnaire/patient-intake',
   name: 'patient-intake-nigeria',
   item: [
     {
