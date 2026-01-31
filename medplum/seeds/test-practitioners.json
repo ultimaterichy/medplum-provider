@@ -1,0 +1,725 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:practitioner-doctor",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner",
+            "value": "TEST-DOC-001"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Adeyemi",
+            "given": ["Oluwaseun", "Tunde"],
+            "prefix": ["Dr."]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "email",
+            "value": "doctor@test.hospital.ng",
+            "use": "work"
+          },
+          {
+            "system": "phone",
+            "value": "+234-801-234-5678",
+            "use": "mobile"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1985-03-15",
+        "qualification": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0360",
+                  "code": "MD",
+                  "display": "Doctor of Medicine"
+                }
+              ],
+              "text": "MBBS, FWACP"
+            },
+            "issuer": {
+              "display": "University of Lagos"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-doctor-role",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner-role",
+            "value": "TEST-DOC-001-ROLE"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:practitioner-doctor",
+          "display": "Dr. Oluwaseun Adeyemi"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "309343006",
+                "display": "Physician"
+              },
+              {
+                "system": "https://nigeria-emr.com/role",
+                "code": "doctor",
+                "display": "Doctor"
+              }
+            ],
+            "text": "General Practitioner"
+          }
+        ],
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "419772000",
+                "display": "Family Practice"
+              }
+            ],
+            "text": "General Practice"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-nurse",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner",
+            "value": "TEST-NRS-001"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Okonkwo",
+            "given": ["Chiamaka", "Grace"]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "email",
+            "value": "nurse@test.hospital.ng",
+            "use": "work"
+          },
+          {
+            "system": "phone",
+            "value": "+234-802-345-6789",
+            "use": "mobile"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1990-07-22",
+        "qualification": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0360",
+                  "code": "RN",
+                  "display": "Registered Nurse"
+                }
+              ],
+              "text": "RN, BNSc"
+            },
+            "issuer": {
+              "display": "University of Nigeria Nursing School"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-nurse-role",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner-role",
+            "value": "TEST-NRS-001-ROLE"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:practitioner-nurse",
+          "display": "Chiamaka Okonkwo"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "106292003",
+                "display": "Professional nurse"
+              },
+              {
+                "system": "https://nigeria-emr.com/role",
+                "code": "nurse",
+                "display": "Nurse"
+              }
+            ],
+            "text": "Registered Nurse"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-receptionist",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner",
+            "value": "TEST-RCP-001"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Ibrahim",
+            "given": ["Fatima", "Aisha"]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "email",
+            "value": "receptionist@test.hospital.ng",
+            "use": "work"
+          },
+          {
+            "system": "phone",
+            "value": "+234-803-456-7890",
+            "use": "mobile"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1992-11-08"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-receptionist-role",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner-role",
+            "value": "TEST-RCP-001-ROLE"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:practitioner-receptionist",
+          "display": "Fatima Ibrahim"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "159561009",
+                "display": "Receptionist"
+              },
+              {
+                "system": "https://nigeria-emr.com/role",
+                "code": "receptionist",
+                "display": "Receptionist"
+              }
+            ],
+            "text": "Receptionist"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-lab-tech",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner",
+            "value": "TEST-LAB-001"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Eze",
+            "given": ["Chukwuemeka", "Daniel"]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "email",
+            "value": "lab@test.hospital.ng",
+            "use": "work"
+          },
+          {
+            "system": "phone",
+            "value": "+234-804-567-8901",
+            "use": "mobile"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1988-05-30",
+        "qualification": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0360",
+                  "code": "MLT",
+                  "display": "Medical Laboratory Technician"
+                }
+              ],
+              "text": "BMLS"
+            },
+            "issuer": {
+              "display": "University of Benin"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-lab-tech-role",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner-role",
+            "value": "TEST-LAB-001-ROLE"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:practitioner-lab-tech",
+          "display": "Chukwuemeka Eze"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "159141008",
+                "display": "Laboratory technician"
+              },
+              {
+                "system": "https://nigeria-emr.com/role",
+                "code": "lab_technician",
+                "display": "Laboratory Technician"
+              }
+            ],
+            "text": "Laboratory Technician"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-pharmacist",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner",
+            "value": "TEST-PHR-001"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Okafor",
+            "given": ["Nnamdi", "Emmanuel"]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "email",
+            "value": "pharmacy@test.hospital.ng",
+            "use": "work"
+          },
+          {
+            "system": "phone",
+            "value": "+234-805-678-9012",
+            "use": "mobile"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1986-09-12",
+        "qualification": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0360",
+                  "code": "PharmD",
+                  "display": "Doctor of Pharmacy"
+                }
+              ],
+              "text": "B.Pharm"
+            },
+            "issuer": {
+              "display": "University of Ibadan"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-pharmacist-role",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner-role",
+            "value": "TEST-PHR-001-ROLE"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:practitioner-pharmacist",
+          "display": "Nnamdi Okafor"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "46255001",
+                "display": "Pharmacist"
+              },
+              {
+                "system": "https://nigeria-emr.com/role",
+                "code": "pharmacist",
+                "display": "Pharmacist"
+              }
+            ],
+            "text": "Pharmacist"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-radiologist",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner",
+            "value": "TEST-RAD-001"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Bello",
+            "given": ["Abdulrahman", "Yusuf"],
+            "prefix": ["Dr."]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "email",
+            "value": "radiology@test.hospital.ng",
+            "use": "work"
+          },
+          {
+            "system": "phone",
+            "value": "+234-806-789-0123",
+            "use": "mobile"
+          }
+        ],
+        "gender": "male",
+        "birthDate": "1980-01-25",
+        "qualification": [
+          {
+            "code": {
+              "coding": [
+                {
+                  "system": "http://terminology.hl7.org/CodeSystem/v2-0360",
+                  "code": "MD",
+                  "display": "Doctor of Medicine"
+                }
+              ],
+              "text": "MBBS, FMCR"
+            },
+            "issuer": {
+              "display": "Ahmadu Bello University"
+            }
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-radiologist-role",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner-role",
+            "value": "TEST-RAD-001-ROLE"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:practitioner-radiologist",
+          "display": "Dr. Abdulrahman Bello"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "66862007",
+                "display": "Radiologist"
+              },
+              {
+                "system": "https://nigeria-emr.com/role",
+                "code": "radiologist",
+                "display": "Radiologist"
+              }
+            ],
+            "text": "Radiologist"
+          }
+        ],
+        "specialty": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "394914008",
+                "display": "Radiology"
+              }
+            ],
+            "text": "Diagnostic Radiology"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-billing",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner",
+            "value": "TEST-BIL-001"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Afolabi",
+            "given": ["Temitope", "Bukola"]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "email",
+            "value": "billing@test.hospital.ng",
+            "use": "work"
+          },
+          {
+            "system": "phone",
+            "value": "+234-807-890-1234",
+            "use": "mobile"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1991-04-18"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-billing-role",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner-role",
+            "value": "TEST-BIL-001-ROLE"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:practitioner-billing",
+          "display": "Temitope Afolabi"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "224608005",
+                "display": "Administrative healthcare staff"
+              },
+              {
+                "system": "https://nigeria-emr.com/role",
+                "code": "billing_officer",
+                "display": "Billing Officer"
+              }
+            ],
+            "text": "Billing Officer"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-admin",
+      "resource": {
+        "resourceType": "Practitioner",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner",
+            "value": "TEST-ADM-001"
+          }
+        ],
+        "active": true,
+        "name": [
+          {
+            "use": "official",
+            "family": "Olumide",
+            "given": ["Chidinma", "Ngozi"]
+          }
+        ],
+        "telecom": [
+          {
+            "system": "email",
+            "value": "admin@test.hospital.ng",
+            "use": "work"
+          },
+          {
+            "system": "phone",
+            "value": "+234-808-901-2345",
+            "use": "mobile"
+          }
+        ],
+        "gender": "female",
+        "birthDate": "1978-12-03"
+      },
+      "request": {
+        "method": "POST",
+        "url": "Practitioner"
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:practitioner-admin-role",
+      "resource": {
+        "resourceType": "PractitionerRole",
+        "identifier": [
+          {
+            "system": "https://nigeria-emr.com/practitioner-role",
+            "value": "TEST-ADM-001-ROLE"
+          }
+        ],
+        "active": true,
+        "practitioner": {
+          "reference": "urn:uuid:practitioner-admin",
+          "display": "Chidinma Olumide"
+        },
+        "code": [
+          {
+            "coding": [
+              {
+                "system": "http://snomed.info/sct",
+                "code": "224608005",
+                "display": "Administrative healthcare staff"
+              },
+              {
+                "system": "https://nigeria-emr.com/role",
+                "code": "administrator",
+                "display": "Administrator"
+              }
+            ],
+            "text": "Hospital Administrator"
+          }
+        ]
+      },
+      "request": {
+        "method": "POST",
+        "url": "PractitionerRole"
+      }
+    }
+  ]
+}

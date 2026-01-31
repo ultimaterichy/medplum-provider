@@ -79,6 +79,8 @@ import { SettingsPage } from './pages/settings/SettingsPage';
 import { TelemedicinePage } from './pages/telemedicine/TelemedicinePage';
 import { VideoCallPage } from './pages/telemedicine/VideoCallPage';
 import { ImmunizationPage } from './pages/immunization/ImmunizationPage';
+import { DevRoleSwitcher } from './components/dev/DevRoleSwitcher';
+import { useUserRole } from './hooks/useUserRole';
 
 export function App(): JSX.Element | null {
   const medplum = useMedplum();
@@ -86,6 +88,7 @@ export function App(): JSX.Element | null {
   const navigate = useMedplumNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
+  const { role, isDevOverride, setDevRole } = useUserRole();
 
   if (medplum.isLoading()) {
     return null;
@@ -265,6 +268,9 @@ export function App(): JSX.Element | null {
           )}
         </Routes>
       </Suspense>
+      {profile && !import.meta.env.PROD && (
+        <DevRoleSwitcher currentRole={role} onRoleChange={setDevRole} isOverridden={isDevOverride} />
+      )}
     </AppShell>
   );
 }

@@ -5,6 +5,7 @@ import { useMedplum, useMedplumProfile } from '@medplum/react';
 import type { Practitioner, PractitionerRole } from '@medplum/fhirtypes';
 import { useCallback, useEffect, useState } from 'react';
 import { getReferenceString } from '@medplum/core';
+import { getStoredDevRole, setStoredDevRole } from '../config/dev-roles';
 
 export type UserRole =
   | 'administrator'
@@ -67,6 +68,8 @@ interface UseUserRoleResult {
   hasAccess: (route: string) => boolean;
   isAdmin: boolean;
   isClinical: boolean;
+  isDevOverride: boolean;
+  setDevRole: (role: UserRole | null) => void;
 }
 
 export function useUserRole(): UseUserRoleResult {
@@ -74,6 +77,7 @@ export function useUserRole(): UseUserRoleResult {
   const profile = useMedplumProfile() as Practitioner | undefined;
   const [practitionerRoles, setPractitionerRoles] = useState<PractitionerRole[]>([]);
   const [loading, setLoading] = useState(true);
+  const [devOverrideRole, setDevOverrideRole] = useState<UserRole | null>(() => getStoredDevRole());
 
   useEffect(() => {
     if (!profile?.id) {
@@ -98,17 +102,28 @@ export function useUserRole(): UseUserRoleResult {
     loadRoles();
   }, [medplum, profile]);
 
-  const roles: UserRole[] = practitionerRoles
+  const setDevRole = useCallback((role: UserRole | null) => {
+    setStoredDevRole(role);
+    setDevOverrideRole(role);
+  }, []);
+
+  const isDevOverride = !import.meta.env.PROD && devOverrideRole !== null;
+
+  const realRoles: UserRole[] = practitionerRoles
     .flatMap((pr) => pr.code?.flatMap((c) => c.coding?.map((coding) => coding.code)) || [])
     .filter((code): code is string => !!code)
     .map((code) => ROLE_CODE_MAP[code.toLowerCase()] || 'unknown')
     .filter((role, index, arr) => arr.indexOf(role) === index);
 
-  const primaryRole: UserRole = roles.includes('administrator')
-    ? 'administrator'
-    : roles.includes('doctor')
-      ? 'doctor'
-      : roles[0] || 'unknown';
+  const roles: UserRole[] = isDevOverride ? [devOverrideRole] : realRoles;
+
+  const primaryRole: UserRole = isDevOverride
+    ? devOverrideRole
+    : roles.includes('administrator')
+      ? 'administrator'
+      : roles.includes('doctor')
+        ? 'doctor'
+        : roles[0] || 'unknown';
 
   const hasAccess = useCallback(
     (route: string): boolean => {
@@ -140,5 +155,7 @@ export function useUserRole(): UseUserRoleResult {
     hasAccess,
     isAdmin,
     isClinical,
+    isDevOverride,
+    setDevRole,
   };
 }
