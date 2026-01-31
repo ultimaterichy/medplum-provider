@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 export { TelemedicineDashboard } from './TelemedicineDashboard';
+export { VideoChat } from './VideoChat';
+export type { VideoChatProps } from './VideoChat';
 export { VideoRoom } from './VideoRoom';
 export type { VideoRoomProps } from './VideoRoom';
 export { WaitingRoom } from './WaitingRoom';

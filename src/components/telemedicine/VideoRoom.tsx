@@ -32,10 +32,16 @@ import {
   IconWifi2,
   IconCheck,
 } from '@tabler/icons-react';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import type { JSX } from 'react';
+import {
+  DailyProvider,
+  DailyVideo,
+  useParticipantProperty,
+} from '@daily-co/daily-react';
 import { useDailyCall } from '../../hooks/useDailyCall';
-import type { NetworkQuality, Participant } from '../../hooks/useDailyCall';
+import type { NetworkQuality } from '../../hooks/useDailyCall';
+import { VideoChat } from './VideoChat';
 
 export interface VideoRoomProps {
   readonly roomUrl: string;
@@ -59,19 +65,11 @@ const NETWORK_QUALITY_COLORS: Record<NetworkQuality, string> = {
   unknown: 'gray',
 };
 
-function ParticipantVideo({ participant, isLarge }: { participant: Participant; isLarge: boolean }): JSX.Element {
-  const videoRef = useRef<HTMLVideoElement>(null);
+function ParticipantTile({ sessionId, isLarge }: { sessionId: string; isLarge: boolean }): JSX.Element {
+  const [userName, videoState] = useParticipantProperty(sessionId, ['user_name', 'tracks.video.state']);
+  const hasVideo = videoState === 'playable';
 
-  useEffect(() => {
-    if (videoRef.current && participant.videoTrack) {
-      const stream = new MediaStream([participant.videoTrack]);
-      videoRef.current.srcObject = stream;
-    } else if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
-  }, [participant.videoTrack]);
-
-  if (!participant.hasVideo) {
+  if (!hasVideo) {
     return (
       <Box
         style={{
@@ -86,7 +84,7 @@ function ParticipantVideo({ participant, isLarge }: { participant: Participant; 
         <Stack align="center" gap="xs">
           <IconVideoOff size={isLarge ? 48 : 24} color="white" />
           <Text c="white" size={isLarge ? 'lg' : 'xs'}>
-            {participant.userName}
+            {userName || 'Guest'}
           </Text>
         </Stack>
       </Box>
@@ -94,16 +92,52 @@ function ParticipantVideo({ participant, isLarge }: { participant: Participant; 
   }
 
   return (
-    <video
-      ref={videoRef}
+    <DailyVideo
+      sessionId={sessionId}
+      type="video"
       autoPlay
-      playsInline
-      muted={participant.isLocal}
+      muted={false}
       style={{
         width: '100%',
         height: '100%',
         objectFit: 'cover',
-        transform: participant.isLocal ? 'scaleX(-1)' : undefined,
+      }}
+    />
+  );
+}
+
+function LocalParticipantTile({ sessionId }: { sessionId: string }): JSX.Element {
+  const [videoState] = useParticipantProperty(sessionId, ['tracks.video.state']);
+  const hasVideo = videoState === 'playable';
+
+  if (!hasVideo) {
+    return (
+      <Box
+        style={{
+          width: '100%',
+          height: '100%',
+          background: '#333',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <IconVideoOff size={24} color="white" />
+      </Box>
+    );
+  }
+
+  return (
+    <DailyVideo
+      sessionId={sessionId}
+      type="video"
+      autoPlay
+      muted
+      mirror
+      style={{
+        width: '100%',
+        height: '100%',
+        objectFit: 'cover',
       }}
     />
   );
@@ -119,13 +153,14 @@ function formatDuration(seconds: number): string {
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
 
-export function VideoRoom(props: VideoRoomProps): JSX.Element {
-  const { roomUrl, participantName, onCallEnd, onError } = props;
+function VideoRoomContent(props: VideoRoomProps): JSX.Element {
+  const { onCallEnd } = props;
+  const [isChatOpen, setIsChatOpen] = useState(false);
 
   const {
     status,
-    participants,
-    localParticipant,
+    localSessionId,
+    remoteParticipantIds,
     duration,
     isMuted,
     isVideoOff,
@@ -137,6 +172,8 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
     selectedCamera,
     selectedMicrophone,
     selectedSpeaker,
+    chatMessages,
+    unreadMessageCount,
     join,
     leave,
     toggleMute,
@@ -145,11 +182,9 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
     selectCamera,
     selectMicrophone,
     selectSpeaker,
-  } = useDailyCall({
-    roomUrl,
-    userName: participantName,
-    onError,
-  });
+    sendChatMessage,
+    markMessagesRead,
+  } = useDailyCall();
 
   useEffect(() => {
     join();
@@ -208,7 +243,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
     );
   }
 
-  const remoteParticipant = participants[0];
+  const remoteParticipantId = remoteParticipantIds[0];
 
   return (
     <Card withBorder p={0} h="100%" mih={500} style={{ position: 'relative', overflow: 'hidden' }}>
@@ -222,8 +257,8 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
           background: '#1a1a1a',
         }}
       >
-        {remoteParticipant ? (
-          <ParticipantVideo participant={remoteParticipant} isLarge />
+        {remoteParticipantId ? (
+          <ParticipantTile sessionId={remoteParticipantId} isLarge />
         ) : (
           <Stack
             align="center"
@@ -243,7 +278,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
           </Stack>
         )}
 
-        {localParticipant && (
+        {localSessionId && (
           <Paper
             shadow="md"
             radius="md"
@@ -257,7 +292,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
               border: '2px solid white',
             }}
           >
-            <ParticipantVideo participant={localParticipant} isLarge={false} />
+            <LocalParticipantTile sessionId={localSessionId} />
             <Badge
               size="xs"
               style={{
@@ -287,7 +322,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
               {formatDuration(duration)}
             </Badge>
             <Badge color="blue" variant="light" size="sm">
-              {participants.length + 1} participant{participants.length !== 0 ? 's' : ''}
+              {remoteParticipantIds.length + 1} participant{remoteParticipantIds.length !== 0 ? 's' : ''}
             </Badge>
           </Group>
           <Group gap="xs">
@@ -301,9 +336,31 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
                 <IconUsers size={20} />
               </ActionIcon>
             </Tooltip>
-            <Tooltip label="Chat">
-              <ActionIcon variant="transparent" color="white">
+            <Tooltip label={isChatOpen ? 'Close chat' : 'Open chat'}>
+              <ActionIcon
+                variant="transparent"
+                color="white"
+                onClick={() => setIsChatOpen(!isChatOpen)}
+                style={{ position: 'relative' }}
+              >
                 <IconMessageCircle size={20} />
+                {unreadMessageCount > 0 && !isChatOpen && (
+                  <Badge
+                    size="xs"
+                    color="red"
+                    variant="filled"
+                    style={{
+                      position: 'absolute',
+                      top: -4,
+                      right: -4,
+                      minWidth: 16,
+                      height: 16,
+                      padding: '0 4px',
+                    }}
+                  >
+                    {unreadMessageCount > 9 ? '9+' : unreadMessageCount}
+                  </Badge>
+                )}
               </ActionIcon>
             </Tooltip>
             <Tooltip label="Fullscreen">
@@ -313,6 +370,15 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
             </Tooltip>
           </Group>
         </Group>
+
+        {isChatOpen && (
+          <VideoChat
+            messages={chatMessages}
+            onSendMessage={sendChatMessage}
+            onClose={() => setIsChatOpen(false)}
+            onMessagesViewed={markMessagesRead}
+          />
+        )}
       </Box>
 
       <Group
@@ -384,9 +450,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
                 {cam.label}
               </Menu.Item>
             ))}
-            {cameras.length === 0 && (
-              <Menu.Item disabled>No cameras found</Menu.Item>
-            )}
+            {cameras.length === 0 && <Menu.Item disabled>No cameras found</Menu.Item>}
 
             <Menu.Divider />
             <Menu.Label>Microphone</Menu.Label>
@@ -399,9 +463,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
                 {mic.label}
               </Menu.Item>
             ))}
-            {microphones.length === 0 && (
-              <Menu.Item disabled>No microphones found</Menu.Item>
-            )}
+            {microphones.length === 0 && <Menu.Item disabled>No microphones found</Menu.Item>}
 
             <Menu.Divider />
             <Menu.Label>Speaker</Menu.Label>
@@ -414,9 +476,7 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
                 {spk.label}
               </Menu.Item>
             ))}
-            {speakers.length === 0 && (
-              <Menu.Item disabled>No speakers found</Menu.Item>
-            )}
+            {speakers.length === 0 && <Menu.Item disabled>No speakers found</Menu.Item>}
           </Menu.Dropdown>
         </Menu>
 
@@ -427,5 +487,15 @@ export function VideoRoom(props: VideoRoomProps): JSX.Element {
         </Tooltip>
       </Group>
     </Card>
+  );
+}
+
+export function VideoRoom(props: VideoRoomProps): JSX.Element {
+  const { roomUrl, participantName, onError } = props;
+
+  return (
+    <DailyProvider url={roomUrl} userName={participantName}>
+      <VideoRoomContent {...props} />
+    </DailyProvider>
   );
 }
